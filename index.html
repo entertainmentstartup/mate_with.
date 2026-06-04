@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATE with | 취향 기반 메이트 매칭</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <style>
+        .material-symbols-outlined {
+          font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+          font-size: 1.2rem;
+          display: inline-block;
+          vertical-align: middle;
+        }
+
+        :root {
+            --bg-color: #f8fafc;
+            --header-bg: rgba(255, 255, 255, 0.95);
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-sub: #64748b;
+            --point-blue: #1e40af; 
+            --point-sky: #38bdf8;  
+            --point-accent: #f59e0b; 
+            --border-color: #e2e8f0;
+            --nav-bg: #1e293b;
+            --shadow: 0 10px 25px rgba(30, 64, 175, 0.05);
+            --transition: all 0.2s ease-in-out;
+        }
+
+        [data-theme='dark'] {
+            --bg-color: #0f172a;
+            --header-bg: rgba(15, 23, 42, 0.95);
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --border-color: #334155;
+            --nav-bg: #020617;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Pretendard', sans-serif;
+            margin: 0; padding: 0;
+            transition: var(--transition), background-color 0.3s ease;
+        }
+
+        header {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem 5% 2.5rem;
+            background: var(--header-bg);
+            backdrop-filter: blur(15px);
+            border-bottom: 2px solid var(--border-color);
+            z-index: 10;
+        }
+
+        .top-utils {
+            width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;
+        }
+
+        .live-stats {
+            display: flex; gap: 15px; font-size: 0.8rem; font-weight: 600; color: var(--point-blue);
+        }
+        [data-theme='dark'] .live-stats { color: var(--point-sky); }
+
+        .stat-item::before { content: '●'; margin-right: 5px; animation: blink 1.5s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .right-menu { display: flex; align-items: center; gap: 4px; }
+        .login-box {
+            display: flex; align-items: center; text-decoration: none; color: var(--text-main);
+            font-size: 0.8rem; font-weight: 600; padding: 6px 8px; border-radius: 8px; transition: var(--transition);
+        }
+        .login-box:hover { background-color: var(--border-color); }
+        .user-icon { margin-right: 4px; font-variation-settings: 'wght' 300; }
+        .divider { color: var(--border-color); font-size: 0.7rem; margin: 0 2px; user-select: none; }
+        [data-theme='dark'] .divider { color: var(--text-sub); }
+
+        .signup-btn {
+            text-decoration: none; color: var(--point-blue); font-size: 0.8rem; font-weight: 700; padding: 6px 8px; border-radius: 8px; transition: var(--transition);
+        }
+        [data-theme='dark'] .signup-btn { color: var(--point-sky); }
+
+        #theme-toggle {
+            cursor: pointer; background: var(--border-color); border: none; width: 44px; height: 22px; border-radius: 20px;
+            position: relative; display: flex; align-items: center; padding: 0 4px; transition: 0.3s; margin-left: 8px;
+        }
+        #theme-toggle .toggle-circle {
+            width: 16px; height: 16px; background: white; border-radius: 50%; transition: 0.3s; display: flex; align-items: center; justify-content: center; font-size: 10px;
+        }
+        [data-theme='dark'] #theme-toggle { background: var(--point-sky); }
+        [data-theme='dark'] #theme-toggle .toggle-circle { transform: translateX(20px); background: #020617; }
+
+        .logo-center { text-align: center; width: 100%; max-width: 700px; }
+        .logo {
+            font-size: 3.2rem; font-weight: 900; letter-spacing: -2px; color: var(--text-main); text-decoration: none; margin: 0;
+            transition: all 0.3s ease; text-shadow: 0 0 10px rgba(15, 23, 42, 0.1);
+        }
+        .logo span { color: var(--point-blue); margin-left: 12px; }
+        [data-theme='dark'] .logo span { color: var(--point-sky); }
+
+        .search-container { margin-top: 1.5rem; width: 100%; position: relative; }
+        .search-bar {
+            width: 100%; padding: 14px 20px; padding-right: 50px; border-radius: 12px; border: 1px solid var(--border-color);
+            background: var(--card-bg); color: var(--text-main); font-size: 1rem; outline: none; transition: var(--transition); box-sizing: border-box; box-shadow: var(--shadow);
+        }
+        .search-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--text-sub); cursor: pointer; }
+
+        .hero { text-align: center; padding: 2rem 1rem 1.5rem; }
+        .hero h2 { font-size: 1.6rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; }
+        .hero-icon { font-size: 2.2rem; color: var(--point-blue); }
+        [data-theme='dark'] .hero-icon { color: var(--point-sky); }
+
+        .container { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; padding: 0 2rem 10rem; max-width: 900px; margin: 0 auto; }
+
+        #my-page-section { display: none; width: 100%; }
+        #detail-section { display: none; width: 100%; }
+        #chat-section { display: none; width: 100%; }
+        
+        #match-find-section { display: none; width: 100%; }
+        #community-section { display: none; width: 100%; }
+        #premium-section { display: none; width: 100%; }
+        
+        #user-feed-section { display: none; width: 100%; }
+        .user-feed-header { background: var(--card-bg); width: 100%; border-radius: 24px; padding: 35px; border: 2px solid var(--border-color); box-shadow: var(--shadow); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; margin-top: 20px; position: relative; }
+        .feed-avatar-large { width: 110px; height: 110px; border-radius: 50%; background-size: cover; background-position: center; border: 4px solid var(--point-blue); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .feed-profile-meta { width: 100%; }
+        .feed-verified-badge { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; margin-bottom: 4px; box-shadow: 0 2px 8px rgba(22,163,74,0.2); }
+        .feed-one-line-intro { background: var(--bg-color); padding: 14px 20px; border-radius: 12px; border: 1px dashed var(--border-color); font-size: 0.9rem; color: var(--text-main); font-weight: 600; line-height: 1.5; max-width: 600px; margin: 12px auto 0; width: 100%; box-sizing: border-box; }
+        
+        .blog-posts-container { width: 100%; display: flex; flex-direction: column; gap: 16px; margin-top: 25px; }
+        .blog-post-item { background: var(--card-bg); border-radius: 20px; padding: 25px 30px; border: 1px solid var(--border-color); box-shadow: var(--shadow); box-sizing: border-box; transition: transform 0.2s; }
+        .blog-post-item:hover { transform: translateY(-2px); border-color: var(--point-blue); }
+        .blog-post-meta { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; }
+        .blog-post-category { color: var(--point-blue); background: rgba(30,64,175,0.06); padding: 2px 8px; border-radius: 6px; }
+        .blog-post-date { color: var(--text-sub); }
+        .blog-post-title { font-size: 1.25rem; font-weight: 800; margin: 0 0 10px; color: var(--text-main); line-height: 1.4; }
+        .blog-post-summary { font-size: 0.9rem; color: var(--text-sub); line-height: 1.6; word-break: break-all; white-space: pre-wrap; }
+        
+        .avatar-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; width: 100%;
+        }
+
+        .avatar-card {
+            background: var(--card-bg); border-radius: 20px; padding: 30px 20px; text-align: center; border: 1px solid var(--border-color);
+            transition: var(--transition); cursor: pointer; position: relative;
+        }
+
+        .avatar-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(30, 64, 175, 0.1); }
+
+        .avatar-3d-box {
+            width: 140px; height: 140px; margin: 0 auto 20px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; position: relative;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.05); background: var(--bg-color);
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .avatar-card.concert .avatar-3d-box { background-color: #FFD1DC; color: white; }
+        .avatar-card.movie .avatar-3d-box { background-color: #000; color: #E50914; }
+
+        .avatar-name { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; }
+        .avatar-desc { font-size: 0.85rem; color: var(--text-sub); line-height: 1.5; }
+
+        .item-tag {
+            display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; margin-top: 15px; background: var(--border-color);
+        }
+
+        .result-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(15px);
+            display: none; justify-content: center; align-items: center; z-index: 2000;
+            flex-direction: column;
+        }
+
+        .result-avatar-container {
+            display: flex; align-items: center; justify-content: center; gap: 30px; margin-bottom: 25px;
+            transform: scale(0.5); opacity: 0; transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .result-avatar-container.active { transform: scale(1); opacity: 1; }
+
+        .result-avatar-card {
+            width: 260px; background: white; border-radius: 24px; padding: 30px 20px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        [data-theme='dark'] .result-avatar-card { background: #1e293b; }
+
+        .result-img-circle {
+            width: 150px; height: 150px; margin: 0 auto 15px; border-radius: 50%;
+            background-size: cover; background-position: center; border: 4px solid white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        #resultTargetImg { cursor: pointer; border: 4px solid #f59e0b; transition: transform 0.2s; }
+        #resultTargetImg:hover { transform: scale(1.04); }
+
+        .result-msg {
+            color: white; margin-top: 15px; font-size: 1.1rem; font-weight: 700;
+            max-width: 550px; text-align: center; line-height: 1.6; animation: fadeInUp 0.5s 0.3s both;
+        }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(5px);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-content {
+            background: var(--card-bg); width: 90%; max-width: 400px; border-radius: 24px; padding: 30px; position: relative;
+        }
+        .survey-q { font-weight: 800; margin-bottom: 20px; font-size: 1.1rem; text-align: center; line-height: 1.4; }
+        .survey-options { display: flex; flex-direction: column; gap: 8px; }
+        .option-btn {
+            padding: 14px; border: 1px solid var(--border-color); border-radius: 12px;
+            background: var(--bg-color); color: var(--text-main); cursor: pointer; font-weight: 600; transition: 0.2s;
+        }
+        .option-btn:hover { border-color: var(--point-blue); background: rgba(30,64,175,0.05); }
+        .progress-bar { height: 6px; background: var(--border-color); border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+        .progress-inner { height: 100%; background: var(--point-blue); width: 0%; transition: 0.3s; }
+        
+        input.survey-input {
+            width: 100%; padding: 15px; border-radius: 12px; border: 1px solid var(--border-color);
+            margin-bottom: 15px; box-sizing: border-box; font-size: 1rem; text-align: center; outline: none;
+        }
+        input.survey-input:focus { border-color: var(--point-blue); }
+
+        nav {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: var(--nav-bg); padding: 12px 25px; border-radius: 50px; 
+            display: flex; align-items: center; gap: 0; z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        nav a { text-decoration: none; color: #94a3b8; font-weight: 600; font-size: 0.9rem; transition: var(--transition); padding: 0 15px; cursor: pointer; }
+        nav a:hover { color: #f8fafc; }
+        nav a.active { color: var(--point-sky); }
+        .nav-divider { color: rgba(148, 163, 184, 0.3); font-size: 0.8rem; user-select: none; }
+
+        .boarding-pass {
+            width: 100%; display: flex; 
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f1f5f9 100%); 
+            border-radius: 20px; 
+            overflow: hidden; 
+            box-shadow: 0 15px 35px rgba(30, 64, 175, 0.08); 
+            min-height: 220px; 
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+        .boarding-pass:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 20px 45px rgba(30, 64, 175, 0.12);
+        }
+        
+        [data-theme='dark'] .boarding-pass {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #1a2536 100%);
+        }
+
+        .pass-main { 
+            flex: 2.5; 
+            padding: 2.5rem; 
+            border-right: 2px dashed #cbd5e1; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            position: relative;
+        }
+        
+        [data-theme='dark'] .pass-main { border-right-color: #475569; }
+
+        .pass-side { 
+            flex: 1.2; padding: 2rem; 
+            display: flex; flex-direction: column; 
+            justify-content: space-between; align-items: center; 
+            text-align: center;
+            background-color: rgba(30, 64, 175, 0.03); 
+        }
+        [data-theme='dark'] .pass-side { background-color: rgba(56, 189, 248, 0.03); }
+
+        .ticket-title { font-size: 1.6rem; font-weight: 800; margin: 0 0 10px; line-height: 1.2; color: var(--text-main); }
+        
+        .recommend-route {
+            display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--point-blue); margin-bottom: 20px;
+        }
+        [data-theme='dark'] .recommend-route { color: var(--point-sky); }
+        .route-path { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        .ticket-tags { color: var(--point-accent); font-weight: 700; font-size: 0.9rem; margin-bottom: 15px; }
+        .ticket-info { display: flex; gap: 20px; font-size: 0.85rem; color: var(--text-sub); }
+        .info-block { display: flex; flex-direction: column; gap: 2px; }
+        .info-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; opacity: 0.7; }
+        .info-value { font-weight: 600; color: var(--text-main); }
+
+        .stub-id { font-size: 0.65rem; font-weight: 900; color: var(--point-blue); letter-spacing: 1px; margin-bottom: 12px; opacity: 0.8;}
+        [data-theme='dark'] .stub-id { color: var(--point-sky); }
+
+        .stub-info { display: flex; flex-direction: column; gap: 8px; width: 100%; font-size: 0.8rem; color: var(--text-sub); border-top: 1px solid var(--border-color); padding-top: 12px; }
+        .stub-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 4px; }
+        .stub-label { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; color: var(--text-sub); opacity: 0.6; }
+        .stub-value { font-size: 0.85rem; font-weight: 800; color: var(--text-main); }
+        
+        .match-btn-ui { background:var(--point-blue); color:white; padding:12px; border-radius:10px; text-decoration:none; font-weight:800; font-size:0.85rem; width:100%; box-sizing:border-box; display:block; margin-top: 10px; transition: 0.2s; cursor: pointer; border: none;}
+        .match-btn-ui:hover { transform: scale(1.03); background: #1a368d; }
+
+        .detail-box { background: var(--card-bg); width: 100%; border-radius: 24px; border: 1px solid var(--border-color); box-shadow: var(--shadow); padding: 40px; box-sizing: border-box; margin-top: 25px; }
+        .detail-profile { display: flex; align-items: center; gap: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; margin-bottom: 25px; }
+        .profile-img { width: 50px; height: 50px; background: #FFD1DC; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem; }
+        .profile-info { display: flex; flex-direction: column; gap: 4px; }
+        .profile-name { font-weight: 800; font-size: 1.1rem; }
+        .profile-badge { font-size: 0.75rem; background: rgba(30, 64, 175, 0.08); color: var(--point-blue); padding: 2px 8px; border-radius: 20px; font-weight: bold; width: fit-content; }
+        [data-theme='dark'] .profile-badge { background: rgba(56, 189, 248, 0.15); color: var(--point-sky); }
+        .detail-content { line-height: 1.8; font-size: 1rem; color: var(--text-main); margin-bottom: 35px; white-space: pre-wrap; }
+        
+        .back-btn-center { background: none; border: none; color: var(--text-sub); display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; font-weight: 600; margin: 20px auto 0; padding: 5px 10px; font-size: 0.85rem; transition: var(--transition); }
+        .back-btn-center:hover { color: var(--text-main); }
+
+        .chat-container-box { background: var(--card-bg); width: 100%; max-width: 600px; height: 600px; border-radius: 24px; border: 1px solid var(--border-color); box-shadow: var(--shadow); margin: 30px auto 0; display: flex; flex-direction: column; overflow: hidden; }
+        .chat-header { padding: 18px 24px; background: var(--header-bg); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
+        .chat-user-meta { display: flex; align-items: center; gap: 12px; }
+        .chat-close-btn { background: none; border: none; color: var(--text-sub); cursor: pointer; display: flex; align-items: center; }
+        .chat-close-btn:hover { color: var(--text-main); }
+        .chat-feed { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; background: rgba(30, 64, 175, 0.01); }
+        [data-theme='dark'] .chat-feed { background: rgba(0, 0, 0, 0.1); }
+        .chat-bubble-row { display: flex; gap: 10px; width: 100%; }
+        .chat-bubble-row.me { justify-content: flex-end; }
+        .chat-bubble { max-width: 70%; padding: 12px 16px; border-radius: 16px; font-size: 0.95rem; line-height: 1.5; font-weight: 500; white-space: pre-wrap; word-break: break-all; }
+        .chat-bubble-row.other .chat-bubble { background: var(--border-color); color: var(--text-main); border-top-left-radius: 4px; }
+        .chat-bubble-row.me .chat-bubble { background: var(--point-blue); color: white; border-top-right-radius: 4px; }
+        [data-theme='dark'] .chat-bubble-row.me .chat-bubble { background: var(--point-sky); color: #020617; }
+        .chat-input-area { padding: 16px 20px; border-top: 1px solid var(--border-color); background: var(--card-bg); display: flex; gap: 10px; align-items: center; }
+        .chat-input { flex: 1; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); font-size: 0.95rem; outline: none; transition: var(--transition); }
+        .chat-input:focus { border-color: var(--point-blue); }
+        .chat-send-btn { background: var(--point-blue); color: white; border: none; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); }
+        .chat-send-btn:hover { transform: scale(1.05); background: #1a368d; }
+        [data-theme='dark'] .chat-send-btn { background: var(--point-sky); color: #020617; }
+
+        .search-results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; width: 100%; margin-top: 10px; }
+        @media (max-width: 768px) { .search-results-grid { grid-template-columns: 1fr; } }
+
+        .find-matrix-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; width: 100%; box-sizing: border-box; }
+        @media (max-width: 1024px) { .find-matrix-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) { .find-matrix-grid { grid-template-columns: 1fr; } }
+
+        .mini-pass-card { background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border-color); box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; position: relative; transition: var(--transition); min-height: 250px; }
+        .mini-pass-card:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
+        .mini-pass-top { padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: flex-start; }
+        .mini-pass-bottom { padding: 15px 20px; border-top: 1px dashed var(--border-color); background: rgba(0,0,0,0.01); display: flex; align-items: center; justify-content: space-between; }
+        
+        .com-top-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; width: 100%; margin-bottom: 25px; }
+        @media (max-width: 768px) { .com-top-grid { grid-template-columns: 1fr; } }
+        .com-board-card { background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border-color); padding: 20px; box-shadow: var(--shadow); width: 100%; box-sizing: border-box; transition: var(--transition); }
+        .com-board-card:hover { transform: translateY(-3px); }
+        .feed-item { border-bottom: 1px solid var(--border-color); padding: 15px 0; display: flex; flex-direction: column; gap: 8px; }
+        .feed-item:last-child { border-bottom: none; }
+        .feed-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-sub); font-weight: 600; }
+        .feed-title { font-size: 0.95rem; font-weight: 700; line-height: 1.4; cursor: pointer; transition: var(--transition); }
+        .feed-title:hover { color: var(--point-blue); }
+
+        .mypage-menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; width: 100%; margin-top: 10px; }
+        @media (max-width: 640px) { .mypage-menu-grid { grid-template-columns: 1fr; } }
+        .menu-tile-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 18px; padding: 24px; display: flex; align-items: center; gap: 16px; box-shadow: var(--shadow); cursor: pointer; transition: var(--transition); }
+        .menu-tile-card:hover { transform: translateY(-4px); border-color: var(--point-sky); box-shadow: 0 12px 25px rgba(0,0,0,0.05); }
+        .tile-icon-wrap { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(30,64,175,0.05); color: var(--point-blue); }
+        [data-theme='dark'] .tile-icon-wrap { background: rgba(56,189,248,0.1); color: var(--point-sky); }
+        .tile-text-wrap { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+        .tile-title { font-size: 1.05rem; font-weight: 800; color: var(--text-main); }
+        .tile-desc { font-size: 0.8rem; color: var(--text-sub); font-weight: 500; }
+        
+        .sub-panel-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 30px; width: 100%; box-sizing: border-box; box-shadow: var(--shadow); margin-top: 10px; }
+        .panel-back-btn { background: none; border: none; color: var(--text-sub); font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 4px; cursor: pointer; margin-bottom: 20px; padding: 0; }
+        .panel-back-btn:hover { color: var(--text-main); }
+        .list-row-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border-color); }
+        .list-row-item:last-child { border-bottom: none; }
+
+        .premium-badge-tag { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: bold; margin-bottom: 6px; width: fit-content; }
+        .premium-grid-matrix { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; width: 100%; box-sizing: border-box; }
+        @media (max-width: 768px) { .premium-grid-matrix { grid-template-columns: 1fr; } }
+        .premium-block-card { background: var(--card-bg); border: 2px solid #f59e0b; border-radius: 20px; padding: 25px; box-shadow: 0 10px 30px rgba(245,158,11,0.06); width: 100%; box-sizing: border-box; }
+        .premium-user-row { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: rgba(245,158,11,0.04); border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(245,158,11,0.15); }
+        .similarity-pct { color: #d97706; font-weight: 900; font-size: 1.2rem; }
+        .map-mock-box { width: 100%; height: 160px; background: #e2e8f0; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: bold; position: relative; color: #475569; border: 1px solid var(--border-color); overflow: hidden; }
+        [data-theme='dark'] .map-mock-box { background: #334155; color: #94a3b8; }
+        .map-pin { position: absolute; background: rgba(239, 68, 68, 0.9); color: white; padding: 4px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.2); backdrop-filter: blur(2px); white-space: nowrap; }
+        .gallery-flex { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; }
+        .gallery-img-box { width: 110px; height: 140px; border-radius: 10px; background-size: cover; background-position: center; flex-shrink: 0; border: 1px solid var(--border-color); display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="top-utils">
+            <div class="live-stats">
+                <span class="stat-item">실시간 접속: 2,412명</span>
+                <span class="stat-item" style="color: var(--point-accent);">오늘 매칭: 142건</span>
+            </div>
+            <div class="right-menu" id="headerRightMenu">
+                <a href="#" class="login-box" onclick="openLoginModal()"><span class="material-symbols-outlined user-icon">account_circle</span><span>로그인</span></a>
+                <span class="divider">|</span>
+                <a href="#" class="signup-btn">회원가입</a>
+                <button id="theme-toggle" onclick="toggleTheme()"><div class="toggle-circle" id="toggle-icon">☀️</div></button>
+            </div>
+        </div>
+        <div class="logo-center">
+            <a href="#" class="logo" onclick="resetSearchState(); showSection('home');">MATE <span>with.</span></a>
+            <div class="search-container">
+                <input type="text" id="mainSearchInput" class="search-bar" placeholder="어떤 취향을 찾으시나요?" onkeyup="if(window.event.keyCode==13){handleSearch()}">
+                <span class="material-symbols-outlined search-icon" onclick="handleSearch()">search</span>
+            </div>
+        </div>
+    </header>
+
+    <div id="home-section">
+        <section class="hero">
+            <h2 id="homeSectionTitle">지금 바로 탑승 가능한 메이트 목록 <span class="material-symbols-outlined hero-icon">flight_takeoff</span></h2>
+        </section>
+        <div class="container" id="mainCardsContainer">
+            <div class="boarding-pass">
+                <div class="pass-main">
+                    <div class="recommend-route">
+                        <span class="material-symbols-outlined">confirmation_number</span>
+                        <span class="route-path">공연추천</span>
+                        <span class="material-symbols-outlined" style="font-size:1rem; opacity:0.5;">arrow_forward_ios</span>
+                        <span class="route-path">팬미팅</span>
+                    </div>
+                    <div class="ticket-title" style="font-size: 1.6rem; width: 100%; word-break: keep-all;">세븐틴 팬미팅 [CARAT LAND] 같이 볼 캐럿 구해요!</div>
+                    <div class="ticket-tags">#성인 #떼창가능자 #인천아시아드</div>
+                    
+                    <div class="ticket-info">
+                        <div class="info-block">
+                            <span class="info-label">DATE / TIME</span>
+                            <span class="info-value">2026.06.21 (일) 18:00</span>
+                        </div>
+                        <div class="info-block">
+                            <span class="info-label">MEETING POINT</span>
+                            <span class="info-value">채팅으로 통해 협의</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pass-side">
+                    <div class="stub-id">MATE-ID: #NS-4209</div>
+                    <div class="stub-info">
+                        <div class="stub-row"><span class="stub-label">PLAY</span><span class="stub-value">Photo & Sing</span></div>
+                        <div class="stub-row"><span class="stub-label">GOAL</span><span class="stub-value">공식 굿즈 줄서기</span></div>
+                        <div class="stub-row"><span class="stub-label">MOOD</span><span class="stub-value">파워 E의 열정형</span></div>
+                    </div>
+                    <button class="match-btn-ui" onclick="openDetailPage('concert', 'home')">탑승 신청</button>
+                </div>
+            </div>
+
+            <div class="boarding-pass">
+                <div class="pass-main">
+                    <div class="recommend-route" style="color:var(--point-accent);">
+                        <span class="material-symbols-outlined">movie_filter</span>
+                        <span class="route-path">무대인사</span>
+                        <span class="material-symbols-outlined" style="font-size:1rem; opacity:0.5;">arrow_forward_ios</span>
+                        <span class="route-path">영화 [군체]</span>
+                    </div>
+                    <div class="ticket-title">영화 [군체] 주말 무대인사 메이트 구해요!</div>
+                    <div class="ticket-tags">#배우실물영접 #친구구해요 #CGV용산</div>
+                    
+                    <div class="ticket-info">
+                        <div class="info-block">
+                            <span class="info-label">DATE / TIME</span>
+                            <span class="info-value">2026.05.30 (토) 15:00</span>
+                        </div>
+                        <div class="info-block">
+                            <span class="info-label">MEETING POINT</span>
+                            <span class="info-value">6층 매표소 키오스크 옆</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pass-side">
+                    <div class="stub-id" style="color:var(--point-accent);">MATE-ID: #MV-1102</div>
+                    <div class="stub-info">
+                        <div class="stub-row"><span class="stub-label">PLAY</span><span class="stub-value">Data Sharing</span></div>
+                        <div class="stub-row"><span class="stub-label">GOAL</span><span class="stub-value">최애의 베스트컷</span></div>
+                        <div class="stub-row"><span class="stub-label">MOOD</span><span class="stub-value">차분한 기록형</span></div>
+                    </div>
+                    <button class="match-btn-ui" style="background:var(--point-accent); color:var(--text-main);" onclick="openDetailPage('movie', 'home')">탑승 신청</button>
+                </div>
+            </div>
+
+            <div class="boarding-pass">
+                <div class="pass-main">
+                    <div class="recommend-route" style="color:var(--point-sky);">
+                        <span class="material-symbols-outlined">confirmation_number</span>
+                        <span class="route-path">공연추천</span>
+                        <span class="material-symbols-outlined" style="font-size:1rem; opacity:0.5;">arrow_forward_ios</span>
+                        <span class="route-path">콘서트</span>
+                    </div>
+                    <div class="ticket-title">데이식스 10주년 앵콜 콘서트 [The DECADE] <span style="display: block;">같이 볼 마이데이!</span></div>
+                    <div class="ticket-tags">#마이데이 #막콘 #KSPO_DOME</div>
+                    
+                    <div class="ticket-info">
+                        <div class="info-block">
+                            <span class="info-label">DATE / TIME</span>
+                            <span class="info-value">2026.07.05 (일) 17:00</span>
+                        </div>
+                        <div class="info-block">
+                            <span class="info-label">MEETING POINT</span>
+                            <span class="info-value">올림픽공원역 3번출구</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pass-side">
+                    <div class="stub-id" style="color:var(--point-sky);">MATE-ID: #FM-7715</div>
+                    <div class="stub-info">
+                        <div class="stub-row"><span class="stub-label">PLAY</span><span class="stub-value">Event Join</span></div>
+                        <div class="stub-row"><span class="stub-label">GOAL</span><span class="stub-value">나눔 이벤트 참여</span></div>
+                        <div class="stub-row"><span class="stub-label">MOOD</span><span class="stub-value">사교적인 열정형</span></div>
+                    </div>
+                    <button class="match-btn-ui" style="background:var(--point-sky); color:var(--text-main);" onclick="openDetailPage('day6', 'home')">탑승 신청</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container" id="searchGridSection" style="display: none; padding-top: 0;">
+            <div class="search-results-grid" id="searchDynamicGrid"></div>
+        </div>
+    </div>
+
+    <div id="match-find-section">
+        <section class="hero">
+            <h2>글로벌 메이트 매칭 매트릭스 <span class="material-symbols-outlined hero-icon">travel_explore</span></h2>
+            <p style="color: var(--text-sub); font-size:0.9rem; margin:5px 0 0;">카테고리별 매칭 현황을 탐색하고 실시간 탑승 신청을 완료하세요.</p>
+        </section>
+        <div class="container" style="max-width: 1100px;">
+            <div class="find-matrix-grid" id="matrixContainerArea"></div>
+        </div>
+    </div>
+
+    <div id="community-section">
+        <section class="hero">
+            <h2>메이트 광장 커뮤니티 <span class="material-symbols-outlined hero-icon">forum</span></h2>
+            <p style="color: var(--text-sub); font-size:0.9rem; margin:5px 0 0;">자유로운 공연 및 무인 후기 공유, 실시간 최애 주접 소통 공간입니다.</p>
+        </section>
+        <div class="container" style="max-width: 950px; gap: 25px;">
+            <div class="com-top-grid">
+                <div class="com-board-card">
+                    <h3 style="margin: 0 0 15px; font-size: 1.05rem; display: flex; align-items: center; gap: 6px; color: var(--point-blue);"><span class="material-symbols-outlined" style="color: inherit;">local_fire_department</span>실시간 HOT 트렌드</h3>
+                    <div class="feed-item">
+                        <div class="feed-title">체조경기장 시야 체감 최고 구역 정리글 공유함</div>
+                        <div class="feed-meta"><span>작성자: 올공죽돌이</span><span>🔥 조회 1.4k</span></div>
+                    </div>
+                    <div class="feed-item">
+                        <div class="feed-title">이번 주말 공식 슬로건 현장수령 부스 위치 변경 정보 안내</div>
+                        <div class="feed-meta"><span>작성자: 매니저원</span><span>🔥 조회 924</span></div>
+                    </div>
+                </div>
+                <div class="com-board-card">
+                    <h3 style="margin: 0 0 15px; font-size: 1.05rem; display: flex; align-items: center; gap: 6px; color: var(--point-accent);"><span class="material-symbols-outlined" style="color: inherit;">military_tech</span>동행 매칭 리얼 성공 후기</h3>
+                    <div class="feed-item">
+                        <div class="feed-title">MATE with로 만난 파워E 동행 캐럿분 덕분에 평생 기억될 콘서트 됨ㅠㅠ</div>
+                        <div class="feed-meta"><span>작성자: 호시우주</span><span>💬 댓글 24</span></div>
+                    </div>
+                    <div class="feed-item">
+                        <div class="feed-title">무대인사 스탠딩 앞열 메이트 구해서 고화질 직찍 서로 엄청 건졌어요</div>
+                        <div class="feed-meta"><span>작성자: 렌즈요정</span><span>💬 댓글 18</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="com-board-card" style="padding: 25px 30px;">
+                <h3 style="margin: 0 0 20px; font-size: 1.2rem; border-bottom: 2px solid var(--border-color); padding-bottom: 12px;">전체 피드 스퀘어</h3>
+                <div class="feed-item">
+                    <div class="feed-meta"><span style="color: var(--point-blue); font-weight: bold;">#잡담</span><span>2분 전</span></div>
+                    <div class="feed-title" style="font-size: 1.05rem; margin: 4px 0;">응원봉 커스텀 파츠 다들 어디서 사시나요? 이번에 새로 꾸며보려는데 장인 추천 점..</div>
+                    <div class="feed-meta"><span>By. 익명마데</span><span>❤️ 좋아요 42 · 💬 댓글 9</span></div>
+                </div>
+                <div class="feed-item">
+                    <div class="feed-meta"><span style="color: var(--point-sky); font-weight: bold;">#정보</span><span>15분 전</span></div>
+                    <div class="feed-title" style="font-size: 1.05rem; margin: 4px 0;">지방에서 인천 아시아드 주경기장 대절 버스 정보 모음집 (충청/호남/영남 노선별 정리)</div>
+                    <div class="feed-meta"><span>By. 총대캐럿</span><span>❤️ 좋아요 112 · 💬 댓글 35</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="premium-section">
+        <section class="hero">
+            <h2 style="color: #f59e0b; display:flex; align-items:center; justify-content:center; gap:8px;">MATE 프리미엄 전용 라운지 <span class="material-symbols-outlined" style="font-size:2.4rem; color:#f59e0b; font-variation-settings:'FILL' 1;">workspace_premium</span></h2>
+            <p style="color: var(--text-sub); font-size:0.9rem; margin:5px 0 0;">프리미엄 구독 유저에게만 공개되는 안심 연동 특화 서비스 매커니즘 시스템입니다.</p>
+        </section>
+        <div class="container" style="max-width: 1000px;">
+            <div class="premium-grid-matrix">
+                <div class="premium-block-card">
+                    <div class="premium-badge-tag">MATCHING</div>
+                    <h3 style="margin: 0 0 15px; font-size:1.1rem; display:flex; align-items:center; gap:5px;"><span class="material-symbols-outlined" style="color:#f59e0b;">person_search</span>2-1) 정밀 검사 기반 맞춤 메이트</h3>
+                    <div class="premium-user-row">
+                        <div>
+                            <b style="font-size:0.95rem; display:block;">@체조요정마데 (24세 · 여성)</b>
+                            <span style="font-size:0.75rem; color:var(--text-sub);">관람 스타일: 전곡 떼창형 / 슬로건 지참</span>
+                        </div>
+                        <span class="similarity-pct">98% 일치</span>
+                    </div>
+                    <div class="premium-user-row">
+                        <div>
+                            <b style="font-size:0.95rem; display:block;">@셔터마스터캐럿 (27세 · 남성)</b>
+                            <span style="font-size:0.75rem; color:var(--text-sub);">관람 스타일: 그라운드 캠 촬영 / 데이터 공유</span>
+                        </div>
+                        <span class="similarity-pct">91% 일치</span>
+                    </div>
+                </div>
+
+                <div class="premium-block-card">
+                    <div class="premium-badge-tag">EXCHANGE</div>
+                    <h3 style="margin: 0 0 15px; font-size:1.1rem; display:flex; align-items:center; gap:5px;"><span class="material-symbols-outlined" style="color:#f59e0b;">swap_horizontal_circle</span>2-2) 실시간 현장 굿즈 교환망</h3>
+                    <div class="feed-item" style="padding: 6px 0;">
+                        <div class="feed-title" style="font-size:0.9rem;">[교환] 데이식스 데케이드 도운 포카 ➡️ 원필로 구합니다!</div>
+                        <div class="feed-meta"><span>위치: 체조 주경기장 시계탑 앞</span><span>방금 전</span></div>
+                    </div>
+                    <div class="feed-item" style="padding: 6px 0;">
+                        <div class="feed-title" style="font-size:0.9rem;">[구함] 세븐틴 캐럿랜드 유닛 분할 굿즈 양도 받아요 💎</div>
+                        <div class="feed-meta"><span>위치: 인천 아시아드 현장부스 인근</span><span>5분 전</span></div>
+                    </div>
+                </div>
+
+                <div class="premium-block-card">
+                    <div class="premium-badge-tag">CARE & TRUST</div>
+                    <h3 style="margin: 0 0 15px; font-size:1.1rem; display:flex; align-items:center; gap:5px;"><span class="material-symbols-outlined" style="color:#f59e0b;">gpp_good</span>2-3) 안심 귀가 케어 & 매너 온도</h3>
+                    <div class="premium-user-row" style="background:transparent; border-color:var(--border-color);">
+                        <div>
+                            <b style="font-size:0.9rem;">🛡️ GPS 기반 실시간 안심 동행 레이더</b>
+                            <span style="font-size:0.75rem; color:var(--text-sub); display:block; margin-top:2px;">귀가 완료 시까지 동행 매칭방 위치 자동 보호 기능 가동 중</span>
+                        </div>
+                    </div>
+                    <div class="premium-user-row" style="background:transparent; border-color:var(--border-color);">
+                        <div>
+                            <b style="font-size:0.9rem;">🌡️ 매너 온도 인증 마크 시스템</b>
+                            <span style="font-size:0.75rem; color:var(--text-sub); display:block; margin-top:2px;">클린 매너 및 노쇼 방지 인증 완료 유저 매칭 시스템</span>
+                        </div>
+                        <b style="color:#ef4444; font-size:1.05rem;">36.5°C ~ 99°C</b>
+                    </div>
+                </div>
+
+                <div class="premium-block-card">
+                    <div class="premium-badge-tag">MAP</div>
+                    <h3 style="margin: 0 0 15px; font-size:1.1rem; display:flex; align-items:center; gap:5px;"><span class="material-symbols-outlined" style="color:#f59e0b;">pin_drop</span>2-4) 실시간 비공식 특전/나눔 지도</h3>
+                    <div class="map-mock-box" style="flex-direction: column;">
+                        <span id="kspoCenterText" style="font-size: 1.05rem; font-weight: 900; color: #1e40af; background: rgba(255,255,255,0.85); padding: 4px 12px; border-radius: 8px; z-index: 5; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">📍 KSPO DOME (체조경기장)</span>
+                        <div class="map-pin" style="top:12px; left:15px; background:#ef4444;">슬로건 배부 중</div>
+                        <div class="map-pin" style="top:15px; right:20px; background:#3b82f6;">포카 무료나눔</div>
+                        <div class="map-pin" style="bottom:15px; left:18px; background:#10b981;">수제부채 부스</div>
+                        <div class="map-pin" style="bottom:12px; right:25px; background:#f59e0b;">공식굿즈 양도</div>
+                        <div class="map-pin" style="top:70px; left:25px; background:#8b5cf6;">이온음료 나눔</div>
+                        <div class="map-pin" style="bottom:65px; right:15px; background:#64748b; opacity:0.7;">부채나눔 [마감]</div>
+                    </div>
+                </div>
+
+                <div class="premium-block-card">
+                    <div class="premium-badge-tag">TAXI CARPOOL</div>
+                    <h3 style="margin: 0 0 15px; font-size:1.1rem; display:flex; align-items:center; gap:5px;"><span class="material-symbols-outlined" style="color:#f59e0b;">local_taxi</span>2-5) 1/N 현장 정산 막차 택시팟</h3>
+                    <div class="feed-item" style="padding: 6px 0;">
+                        <div class="feed-title" style="font-size:0.9rem;">[올공 ➡️ 강남역] 막콘 끝나고 카카오블랙 같이 타고 갈 마데 3명 구해요</div>
+                        <div class="feed-meta"><span style="color:#d97706; font-weight:bold;">모집완료 (4/4)</span><span>방금 전</span></div>
+                    </div>
+                    <div class="feed-item" style="padding: 6px 0;">
+                        <div class="feed-title" style="font-size:0.9rem;">[인천아시아드 ➡️ 부천역] 콘서트 여운 나누면서 택시 뿜뿜하실 분!!</div>
+                        <div class="feed-meta"><span style="color:var(--point-blue); font-weight:bold;">모집 중 (1/4)</span><span>3분 전</span></div>
+                    </div>
+                </div>
+
+                <div class="premium-block-card">
+                    <div class="premium-badge-tag">GALLERY</div>
+                    <h3 style="margin: 0 0 15px; font-size:1.1rem; display:flex; align-items:center; gap:5px;"><span class="material-symbols-outlined" style="color:#f59e0b;">photo_library</span>2-6) 프리미엄 현장 프리뷰 스퀘어</h3>
+                    <div class="gallery-flex">
+                        <div class="gallery-img-box" style="background-image:linear-gradient(to top, rgba(0,0,0,0.6), transparent), url('https://i.imgur.com/oMOtKMg.jpeg')"><span style="color:white; font-size:0.7rem; font-weight:bold;">Seventeen</span></div>
+                        <div class="gallery-img-box" style="background-image:linear-gradient(to top, rgba(0,0,0,0.6), transparent), url('https://i.imgur.com/1ouaELt.jpeg')"><span style="color:white; font-size:0.7rem; font-weight:bold;">DAY6 Concert</span></div>
+                        <div class="gallery-img-box" style="background-image:linear-gradient(to top, rgba(0,0,0,0.6), transparent), url('https://i.imgur.com/IfhwRMn.jpeg')"><span style="color:white; font-size:0.7rem; font-weight:bold;">무대인사 스냅</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="detail-section" class="container">
+        <div class="detail-box">
+            <div class="detail-profile">
+                <div class="profile-img" id="detailProfileImg">💎</div>
+                <div class="profile-info">
+                    <div class="profile-name" id="detailProfileName">호시탐탐캐럿</div>
+                    <div class="profile-badge" id="detailProfileBadge">인증된 캐럿 메이트</div>
+                </div>
+            </div>
+            <div class="recommend-route" id="detailRouteArea"></div>
+            <h1 id="detailTitle" style="font-size: 1.8rem; font-weight: 900; margin: 15px 0 10px;"></h1>
+            <div class="ticket-tags" id="detailTags" style="margin-bottom: 25px;"></div>
+            
+            <div class="ticket-info" style="background: var(--bg-color); padding: 20px; border-radius: 12px; gap: 40px; margin-bottom: 30px;">
+                <div class="info-block">
+                    <span class="info-label">DATE / TIME</span>
+                    <span class="info-value" id="detailDateTime" style="font-size: 1.05rem;"></span>
+                </div>
+                <div class="info-block">
+                    <span class="info-label">MEETING POINT</span>
+                    <span class="info-value" id="detailMeetingPoint" style="font-size: 1.05rem;"></span>
+                </div>
+            </div>
+
+            <div class="detail-content" id="detailContentBody"></div>
+
+            <button class="match-btn-ui" id="detailChatBtn" style="padding: 16px; font-size: 1rem; border-radius: 15px;">
+                <span class="material-symbols-outlined" style="margin-right: 8px; color: white;">chat</span>1:1 채팅 시작하기
+            </button>
+
+            <button class="back-btn-center" onclick="handleBackToList()">
+                <span class="material-symbols-outlined" style="font-size: 1.1rem;">arrow_back</span>목록으로 돌아가기
+            </button>
+        </div>
+    </div>
+
+    <div id="chat-section" class="container">
+        <div class="chat-container-box">
+            <div class="chat-header">
+                <div class="chat-user-meta">
+                    <div class="profile-img" id="chatHeaderImg" style="width: 38px; height: 38px; font-size: 0.9rem;">💎</div>
+                    <div>
+                        <div class="profile-name" id="chatTargetName" style="font-size: 0.95rem;">호시탐탐캐럿</div>
+                        <div style="font-size: 0.7rem; color: var(--text-sub); font-weight: 600;">실시간 매칭 채팅방</div>
+                    </div>
+                </div>
+                <button class="chat-close-btn" onclick="showSection('detail')">
+                    <span class="material-symbols-outlined" style="font-size: 1.5rem;">close</span>
+                </button>
+            </div>
+            
+            <div class="chat-feed" id="chatFeed"></div>
+            
+            <div class="chat-input-area">
+                <input type="text" id="chatMessageInput" class="chat-input" placeholder="메시지를 입력하세요..." onkeyup="if(window.event.keyCode==13){sendChatMessage()}">
+                <button class="chat-send-btn" onclick="sendChatMessage()">
+                    <span class="material-symbols-outlined" style="font-size: 1.2rem;">send</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="my-page-section" class="container">
+        <section class="hero">
+            <h2>마이 메이트 라운지 <span class="material-symbols-outlined hero-icon">account_circle</span></h2>
+            <p style="color: var(--text-sub); padding: 0; margin: 0;">나의 맞춤형 덕질 프로필 설정 및 매칭 내역을 한눈에 관리하세요.</p>
+        </section>
+        
+        <div class="mypage-menu-grid" id="mypageMenuGrid">
+            <div class="menu-tile-card" onclick="openMyPagePanel('avatar')">
+                <div class="tile-icon-wrap"><span class="material-symbols-outlined" style="font-size:1.8rem; color:inherit;">handshake</span></div>
+                <div class="tile-text-wrap">
+                    <span class="tile-title">메이트 매칭 서비스</span>
+                    <span class="tile-desc">취향 설문 진행 및 자동 신뢰 메이트 조율</span>
+                </div>
+            </div>
+            <div class="menu-tile-card" onclick="openMyPagePanel('chats')">
+                <div class="tile-icon-wrap"><span class="material-symbols-outlined" style="font-size:1.8rem; color:inherit;">forum</span></div>
+                <div class="tile-text-wrap">
+                    <span class="tile-title">나의 채팅 목록</span>
+                    <span class="tile-desc">연결된 동행들과의 대화 확인</span>
+                </div>
+            </div>
+            <div class="menu-tile-card" onclick="openMyPagePanel('tickets')">
+                <div class="tile-icon-wrap"><span class="material-symbols-outlined" style="font-size:1.8rem; color:inherit;">airplane_ticket</span></div>
+                <div class="tile-text-wrap">
+                    <span class="tile-title">내가 신청한 탑승권</span>
+                    <span class="tile-desc">실시간 탑승 및 매칭 승인 현황</span>
+                </div>
+            </div>
+            <div class="menu-tile-card" onclick="openMyPagePanel('bookmarks')">
+                <div class="tile-icon-wrap"><span class="material-symbols-outlined" style="font-size:1.8rem; color:inherit;">bookmark</span></div>
+                <div class="tile-text-wrap">
+                    <span class="tile-title">관심 메이트 스퀘어</span>
+                    <span class="tile-desc">북마크 보관한 구인 피드 목록</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="panel-avatar" class="sub-panel-card" style="display: none;">
+            <button class="panel-back-btn" onclick="backToMyPageMain()"><span class="material-symbols-outlined">arrow_back</span>마이페이지 홈</button>
+            <h3 style="margin: 0 0 10px; font-size: 1.2rem;">메이트 매칭 서비스</h3>
+            <p style="color: var(--text-sub); font-size: 0.85rem; margin-bottom: 25px;">검사를 완료하고 입체 취향 페르소나 획득 및 최적의 추천 랜덤 메이트를 자동 매칭 받으세요!</p>
+            <div class="avatar-grid">
+                <div class="avatar-card concert" id="card-concert" onclick="openSurvey('concert')">
+                    <div class="avatar-3d-box" id="avatar-box-concert">
+                        <span class="material-symbols-outlined" style="font-size: 4rem;">confirmation_number</span>
+                    </div>
+                    <div class="avatar-name">콘서트/팬미팅 매칭</div>
+                    <div class="avatar-desc">좋아하는 응원 파트너 아바타와<br>추천 메이트 정보를 확인하세요!</div>
+                    <div class="item-tag" id="tag-concert">설문 전</div>
+                </div>
+                <div class="avatar-card movie" id="card-movie" onclick="openSurvey('movie')">
+                    <div class="avatar-3d-box" id="avatar-box-movie">
+                        <span class="material-symbols-outlined" style="font-size: 4rem;">movie_filter</span>
+                    </div>
+                    <div class="avatar-name">무대인사 매칭</div>
+                    <div class="avatar-desc">슬로건 증정 성향 연계형<br>자동 매칭 프로세스를 시작합니다</div>
+                    <div class="item-tag" id="tag-movie">설문 전</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="panel-chats" class="sub-panel-card" style="display: none;">
+            <button class="panel-back-btn" onclick="backToMyPageMain()"><span class="material-symbols-outlined">arrow_back</span>마이페이지 홈</button>
+            <h3 style="margin: 0 0 20px; font-size: 1.2rem;">나의 채팅 목록</h3>
+            <div class="list-row-item" onclick="openChatRoom('호시탐탐캐럿', '💎', '안녕하세요! 세븐틴 팬미팅 캐럿랜드 동행 구인 글 보고 톡 주셨군요!')" style="cursor: pointer;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div class="profile-img" style="width:40px; height:40px; font-size:1rem;">💎</div>
+                    <div><b style="font-size:0.95rem;">호시탐탐캐럿</b><div style="font-size:0.8rem; color:var(--text-sub); margin-top:2px;">안녕하세요! 세븐틴 팬미팅 캐럿랜드...</div></div>
+                </div>
+                <span style="font-size:0.75rem; color:var(--text-sub); font-weight:600;">방금 전</span>
+            </div>
+            <div class="list-row-item" onclick="openChatRoom('행운의마이데이', '🍀', '안녕하세요! 데이식스 10주년 앵콜 콘서트 구인 글 작성자입니다')" style="cursor: pointer;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div class="profile-img" style="width:40px; height:40px; font-size:1rem; background:#cbd5e1;">🍀</div>
+                    <div><b style="font-size:0.95rem;">행운의마이데이</b><div style="font-size:0.8rem; color:var(--text-sub); margin-top:2px;">막콘 같이 힘차게 달릴 준비 되셨나요?...</div></div>
+                </div>
+                <span style="font-size:0.75rem; color:var(--text-sub); font-weight:600;">10분 전</span>
+            </div>
+        </div>
+
+        <div id="panel-tickets" class="sub-panel-card" style="display: none;">
+            <button class="panel-back-btn" onclick="backToMyPageMain()"><span class="material-symbols-outlined">arrow_back</span>마이페이지 홈</button>
+            <h3 style="margin: 0 0 20px; font-size: 1.2rem;">내가 신청한 탑승권</h3>
+            <div class="list-row-item">
+                <div>
+                    <b style="font-size:0.95rem; display:block;">세븐틴 팬미팅 [CARAT LAND] 동행 신청</b>
+                    <span style="font-size:0.75rem; color:var(--point-blue); font-weight:bold; margin-top:4px; display:inline-block;">MATE-ID: #NS-4209</span>
+                </div>
+                <span style="background:rgba(30,64,175,0.08); color:var(--point-blue); padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:bold;">탑승 대기중</span>
+            </div>
+            <div class="list-row-item">
+                <div>
+                    <b style="font-size:0.95rem; display:block;">데이식스 앵콜 콘서트 [The DECADE] 동행 신청</b>
+                    <span style="font-size:0.75rem; color:var(--point-sky); font-weight:bold; margin-top:4px; display:inline-block;">MATE-ID: #FM-7715</span>
+                </div>
+                <span style="background:rgba(245,158,11,0.1); color:var(--point-accent); padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:bold;">매칭 조율중</span>
+            </div>
+        </div>
+
+        <div id="panel-bookmarks" class="sub-panel-card" style="display: none;">
+            <button class="panel-back-btn" onclick="backToMyPageMain()"><span class="material-symbols-outlined">arrow_back</span>마이페이지 홈</button>
+            <h3 style="margin: 0 0 20px; font-size: 1.2rem;">관심 메이트 스퀘어 (북마크)</h3>
+            <p style="color:var(--text-sub); font-size:0.85rem; text-align:center; padding:30px 0;">현재 보관함에 저장된 관심 메이트 구인 피드가 존재하지 않습니다.</p>
+        </div>
+    </div>
+
+    <div id="user-feed-section" class="container">
+        <button class="panel-back-btn" style="margin-top:20px; font-size: 0.9rem;" onclick="showSection('mypage');"><span class="material-symbols-outlined">arrow_back</span>마이페이지 복귀</button>
+        
+        <div class="user-feed-header">
+            <div class="feed-avatar-large" id="feedUserAvatar"></div>
+            <div class="feed-profile-meta">
+                <div class="feed-verified-badge"><span class="material-symbols-outlined" style="font-size:0.9rem; color:white;">verified</span>인증된 회원</div>
+                <h2 id="feedUserNick" style="margin: 5px 0 2px; font-size:1.6rem; font-weight:900; color:var(--text-main);"></h2>
+                <span id="feedUserTag" style="font-size:0.85rem; font-weight:700; color:var(--point-blue); display:block; margin-bottom:5px;"></span>
+                <div class="feed-one-line-intro" id="feedOneLineIntro"></div>
+            </div>
+            
+            <button class="match-btn-ui" id="feedToChatActionBtn" style="max-width:280px; padding:14px; font-size:0.95rem; border-radius:12px; margin-top:5px; box-shadow:0 4px 12px rgba(30,64,175,0.15);">
+                <span class="material-symbols-outlined" style="margin-right:6px; color:white;">chat</span>1:1 채팅하기
+            </button>
+        </div>
+
+        <div class="blog-posts-container" id="blogPostsContainerArea"></div>
+    </div>
+
+    <div class="result-overlay" id="resultOverlay" onclick="closeResult()">
+        <div style="text-align:center; color:white; margin-bottom:15px; font-weight:bold; font-size:1.3rem;">✨ 유저 신뢰도 분석 기반 매칭 완료 ✨</div>
+        <div class="result-avatar-container" id="resultCard" onclick="window.event.stopPropagation();">
+            <div class="result-avatar-card">
+                <div style="font-weight:900; font-size:0.8rem; color:var(--point-blue); margin-bottom:8px;">MY PERSONA</div>
+                <div class="result-img-circle" id="resultImg"></div>
+                <div class="avatar-name" id="resultName" style="font-size: 1.2rem; margin-bottom:4px;"></div>
+                <div class="item-tag" id="resultTag" style="background: var(--point-blue); color:white; margin-top:5px; font-size:0.7rem;"></div>
+            </div>
+            <div style="font-size:2.5rem; color:#f59e0b; font-weight:bold; animation: pulse 1s infinite;">❤️</div>
+            <div class="result-avatar-card">
+                <div style="font-weight:900; font-size:0.8rem; color:#ef4444; margin-bottom:8px;">MATCHED MATE</div>
+                <div class="result-img-circle" id="resultTargetImg" onclick="navigateToUserFeed()"></div>
+                <div class="avatar-name" id="resultTargetName" style="font-size: 1.2rem; margin-bottom:4px;"></div>
+                <div class="item-tag" id="resultTargetTag" style="background: #ef4444; color:white; margin-top:5px; font-size:0.7rem;"></div>
+            </div>
+        </div>
+        <div class="result-msg" id="resultMsg"></div>
+        <p style="color:rgba(255,255,255,0.7); margin-top:20px; font-size:0.85rem; font-weight:800; background:rgba(0,0,0,0.4); padding:6px 16px; border-radius:30px; letter-spacing:0.5px;">👉 매칭 메이트의 프로필(아바타)을 누르면 개인 피드로 이동합니다 👈</p>
+        <p style="color:rgba(255,255,255,0.4); margin-top:10px; font-size:0.75rem; cursor:pointer;" onclick="closeResult();">바탕 화면을 누르면 매칭창을 닫고 마이페이지로 복귀합니다</p>
+    </div>
+
+    <div class="modal-overlay" id="surveyModal">
+        <div class="modal-content">
+            <div class="progress-bar"><div class="progress-inner" id="progressBar"></div></div>
+            <div id="surveyContainer"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-content">
+            <div class="survey-q">MATE with 로그인</div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <input type="text" id="loginId" class="survey-input" placeholder="아이디를 입력해주세요" style="margin-bottom: 0;">
+                <input type="password" id="loginPw" class="survey-input" placeholder="비밀번호를 입력해주세요" style="margin-bottom: 15px;">
+                <button class="option-btn" style="background: var(--point-blue); color: white; width: 100%; border: none;" onclick="submitLogin()">로그인</button>
+                <button class="option-btn" style="background: transparent; color: var(--text-sub); width: 100%; border: 1px solid var(--border-color);" onclick="closeLoginModal()">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <nav>
+        <a href="#" id="nav-home" class="active" onclick="showSection('home');">홈</a>
+        <span class="nav-divider">|</span>
+        <a href="#" id="nav-find" onclick="showSection('find')">매칭찾기</a>
+        <span class="nav-divider">|</span>
+        <a href="#" id="nav-community" onclick="showSection('community')">커뮤니티</a>
+        <span class="nav-divider">|</span>
+        <a href="#" id="nav-mypage" onclick="showSection('mypage')">마이페이지</a>
+        <span class="nav-divider">|</span>
+        <a href="#" id="nav-premium" style="color:#f59e0b; font-weight:bold;" onclick="showSection('premium')">프리미엄</a>
+    </nav>
+
+    <script>
+        const surveyData = {
+            concert: [
+                { q: "어떤 아티스트의 팬이신가요?", type: "input", placeholder: "아티스트(아이돌/가수)의 이름을 적어주세요" },
+                { q: "선호하는 관람 구역은?", type: "choice", a: "가까운 스탠딩/그라운드", b: "쾌적한 지정석" },
+                { q: "공연 필수 지참물은?", type: "choice", a: "공식 응원봉", b: "정성 가득 슬로건" },
+                { q: "관람 후 기록 방식은?", type: "choice", a: "SNS 인증샷과 후기", b: "나만의 일기장에 간직" }
+            ],
+            movie: [
+                { q: "가장 좋아하는 영화는?", type: "input", placeholder: "영화의 제목을 입력해주세요." },
+                { q: "무대인사 예매 시 가장 중요한 것은?", type: "choice", a: "무조건 전진! 앞열 사수", b: "전체적인 시야 확보" },
+                { q: "배우에게 전달하고 싶은 선물은?", type: "choice", a: "직접 쓴 손편지", b: "귀여운 인형/꽃다발" },
+                { q: "연속 관람(N차) 의향은?", type: "choice", a: "최애 배우라면 무한대", b: "하루 한 번으로 충분" }
+            ]
+        };
+
+        const detailPageData = {
+            concert: {
+                img: "💎", name: "호시탐탐캐럿", badge: "인증된 캐럿 메이트",
+                route: `<span class="material-symbols-outlined">confirmation_number</span><span class="route-path">공연추천</span><span class="material-symbols-outlined" style="font-size:1rem; opacity:0.5;">arrow_forward_ios</span><span class="route-path">팬미팅</span>`,
+                title: "세븐틴 팬미팅 [CARAT LAND] 같이 볼 캐럿 구해요!", tags: "#성인 #떼창가능자 #인천아시아드",
+                date: "2026.06.21 (일) 18:00", place: "채팅으로 통해 협의",
+                welcome: "안녕하세요! 이번 캐럿랜드 일요일 막콘 메이트 구합니다 🐯💖\n\n저는 20대 성인 캐럿이고, 에너지가 엄청 넘치는 파워 E 성향이라\n공연장에서 양옆 주변분들과도 다 같이 신나게 호응하고 떼창하는 편이에요! \n\n공연 시작 전 일찍 만나서 공식 굿즈 교환도 하고, 예쁜 특전이나 나눔 이벤트 같이 줄 서서 돌고 싶습니다.\n맛있는 저녁이나 간식 먹으면서 최애 이야기도 잔뜩 나눠요!\n\n✅ 이런 분과 동행하고 싶어요 ✅\n- 떼창 유도나 슬로건 이벤트 타임에 적극적으로 열정 다해 참여하실 분!\n- 나이 상관없이 예의 바르고 기분 좋게 하루 종일 덕질 메이트 해주실 성인 캐럿 분!\n\n구체적인 만남 장소와 세부 일정은 1:1 채팅창에서 같이 조율해봐요.\n편하게 똑똑 문 두드려주세요! 캐해, 유닛 이야기 대환영입니다 🥰",
+                chatMsg: "안녕하세요! 세븐틴 팬미팅 캐럿랜드 동행 구인 글 보고 톡 주셨군요! 반갑습니다 🐯💖 궁금하신 점 편하게 말씀해주세요!"
+            },
+            movie: {
+                img: "🎬", name: "군체사수대장", badge: "인증된 영화 메이트",
+                route: `<span class="material-symbols-outlined" style="color:var(--point-accent);">movie_filter</span><span class="route-path" style="color:var(--point-accent);">무대인사</span><span class="material-symbols-outlined" style="font-size:1rem; opacity:0.5; color:var(--point-accent);">arrow_forward_ios</span><span class="route-path" style="color:var(--point-accent);">영화 [군체]</span>`,
+                title: "영화 [군체] 주말 무대인사 메이트 구해요!", tags: "#배우실물영접 #친구구해요 #CGV용산",
+                date: "2026.05.30 (토) 15:00", place: "6층 매표소 키오스크 옆",
+                welcome: "안녕하세요! 주말에 열리는 영화 [군체] 용산 무대인사 같이 가실 분 구합니다 대환영이에요 🎬✨\n\n천신만고 끝에 앞열 티켓팅 성공해서 너무 설레는 마음으로 기다리고 있어요! 들어가기 전부터 배우분들 웰컴 슬로건이나 편지 준비물들 같이 체크하고 정보 나누실 분이면 좋겠습니다.\n\n끝나고 근처 맛집에서 맛있는 식사나 시원한 커피 한잔하면서 무대인사 때 찍은 고화질 직찍이나 영상 피드백 같이 하실 분 구해요!\n\n✅ 이런 분과 동행하고 싶어요 ✅\n- 주말 무대인사 일정 약속 잘 지키고 펑크 안 내실 분!\n- 배우 실물 영접의 순간을 서로 예쁘게 남겨주고 주접 배틀하실 분!\n\n상세한 조율이나 궁금한 점은 1:1 채팅하기 눌러주시면 바로 대화 가능해요! 편하게 연락주세요 🔥",
+                chatMsg: "안녕하세요! 영화 [군체] 무대인사 동행 글 올린 작성자입니다 🎬 예매 구역이나 동행 상세 내용 편하게 물어보세요!"
+            },
+            day6: {
+                img: "🍀", name: "행운의마이데이", badge: "인증된 마이데이 메이트",
+                route: `<span class="material-symbols-outlined" style="color:var(--point-sky);">confirmation_number</span><span class="route-path" style="color:var(--point-sky);">공연추천</span><span class="material-symbols-outlined" style="font-size:1rem; opacity:0.5; color:var(--point-sky);">arrow_forward_ios</span><span class="route-path" style="color:var(--point-sky);">콘서트</span>`,
+                title: "데이식스 10주년 앵콜 콘서트 [The DECADE] 같이 볼 마이데이!", tags: "#마이데이 #막콘 #KSPO_DOME",
+                date: "2026.07.05 (일) 17:00", place: "올림픽공원역 3번출구",
+                welcome: "안녕하세요! 데이식스 10주년 앵콜 막콘 같이 달릴 마이데이 구합니다 🍀🦊\n\n기다리던 10주년 공연인 만큼 첫 곡부터 마지막 앵콜까지 전곡 떼창하면서 온몸으로 신나게 즐기실 동행 구해요! \n\n일찍 만나서 올공 돌며 예쁜 나눔 이벤트나 특전 투어 같이 하고, 입장 전 맛집에서 같이 식사하면서 최애 곡이나 스포 이야기 잔뜩 나눠요!\n\n✅ 이런 분과 동행하고 싶어요 ✅\n- 지치지 않고 공연 피날레까지 함께 목 터져라 노래 부르고 응원하실 분!\n- 매너가 좋고 덕질 취향 소통이 잘 되시는 따뜻한 마이데이 분!\n\n밑에 1:1 채팅창으로 톡 주시면 확인하는 대로 세부 조율 함께해요! 감사합니다 🎸",
+                chatMsg: "안녕하세요! 데이식스 10주년 앵콜 콘서트 구인 글 작성자입니다 🎸 막콘 같이 힘차게 달릴 준비 되셨나요? 편하게 질문해주세요!"
+            }
+        };
+
+        const day6SearchItems = [
+            { id: "day6-1", img: "🎸", name: "원필하늘", title: "7/3(금) 첫콘 그라운드석 같이 앞열 주접 떨 메이트!", tags: "#첫콘 #그라운드 #밤샘주접", date: "2026.07.03 (금) 20:00", place: "KSPO 체조경기장 앞", welcome: "데이식스 10주년 앵콜콘 첫날 그라운드석 구했습니다! 옆자리 마이데이 분과 미친 듯이 소리 지르며 응원하고 싶어요! 친해져요 🦊", chatMsg: "첫콘 그라운드석 메이트 신청해주셔서 감사해요! 당일 몇 시쯤 오시나요?" },
+            { id: "day6-2", img: "🦊", name: "영현밥도둑", title: "7/4(토) 중콘 나눔 싹 쓸고 다닐 체력짱 구함", tags: "#중콘 #지정석 #나눔투어", date: "2026.07.04 (토) 18:00", place: "올림픽공원역 3번 출구", welcome: "토요일 중콘 가는데 굿즈 줄이랑 비공식 나눔 엄청 돌 예정입니다! 낙오 없이 끝까지 함께 뛰어다닐 파워 체력 마이데이 구해요!!", chatMsg: "안녕하세요! 나눔 투어 같이 돌 마이데이 분 환영합니다!" },
+            { id: "day6-3", img: "🐻", name: "성진방패", title: "7/5(일) 막콘 스탠딩구역 인생샷 남겨줄 동행", tags: "#막콘 #스탠딩A #상부상조", date: "2026.07.05 (일) 17:00", place: "스탠딩 대기 구역 앞", welcome: "막콘 올인한 마이데이입니다! 서로 최애 나올 때 양보하면서 폰카로 인생 직찍/영상 남겨주실 상부상조 품앗이 메이트 찾습니다 🍀", chatMsg: "반가워요! 저도 스탠딩 A구역인데 대기 시간 맞춰서 만날까요?" },
+            { id: "day6-4", img: "🐰", name: "도운드럼", title: "지방에서 올라가는 마이데이 토요일 정모!", tags: "#지방수니 #서울상경 #콘서트정모", date: "2026.07.04 (토) 14:00", place: "올공 인근 한식당", welcome: "부산에서 첫 상경하는 마이데이입니다ㅠㅠ 길치라 걱정인데 토요일 낮에 일찍 만나서 밥 먹고 같이 공연장 들어갈 분 구해요!", chatMsg: "점심 같이 먹을 마이데이분 구해요!" },
+            { id: "day6-5", img: "🌟", name: "마이데이샤인", title: "7/3 금요일 첫콘 끝나고 뒤풀이 밤샘 수다회", tags: "#첫콘 #뒤풀이 #덕질토크", date: "2026.07.03 (금) 23:00", place: "방이동 먹자골목", welcome: "첫콘 끝나고밀려오는 여운을 혼자 달래기 아쉬워서 방이동 쪽에서 밤새 가사 앓으면서 치맥하실 분들 편하게 연락주세요!!", chatMsg: "치맥 뒤풀이하실 분 환영해요! 현재 6명 모였습니다!" },
+            { id: "day6-6", img: "🎵", name: "한페이지가될", title: "7/4(토) 지정석 2층 시야 좋은 자리 같이 앉아요", tags: "#중콘 #2층지정석 #떼창러", date: "2026.07.04 (토) 18:00", place: "체조경기장 2-3 게이트", welcome: "2층 중간 열이라 전체 응원봉 연출 보기 딱 좋은 자리입니다! 목 상태 최상이라 전곡 시원하게 지르며 달릴 마이데이 구함다!", chatMsg: "저도 지정석 2층이에요! 전곡 다 외우고 있으니 같이 떼창해요!!" },
+            { id: "day6-7", img: "🍀", name: "행운의데이", title: "7/5 막콘 가기 전 슬로건 나눔 도우미 구합니다!", tags: "#막콘 #나눔진행 #도우미모집", date: "2026.07.05 (일) 12:00", place: "올림픽공원 만남의 광장", welcome: "막콘 당일 만남의광장에서 소소하게 수제 슬로건 300장 무료 나눔 진행합니다! 한 시간 정도 배부 같이 도와주실 천사 마이데이 구해요!", chatMsg: "슬로건 나눔 도와주셔서 감사해요! 몇시에 어디서 만날까요?" },
+            { id: "day6-8", img: "🔥", name: "데케이드가자", title: "10주년 콘서트 전일 올콘 뛰시는 헤비 마이데이", tags: "#올콘 #3일연속 #체력전", date: "2026.07.03 ~ 07.05", place: "올림픽공원 일대 전체", welcome: "금, 토, 일 3일 전부 출석 도장 찍는 프로 올콘러입니다! 매일 일정 같이 조율하면서 아침부터 마감까지 함께할 소울메이트 찾아요 🔥", chatMsg: "3일 내내 올콘 뛰는 마데 반가워요:) 공식 MD 줄 서기부터 같이해요!" }
+        ];
+
+        const matrixItemsData = [
+            { id: "m1", type: "concert", color: "var(--point-blue)", icon: "confirmation_number", route: "공연추천 > 콘서트", title: "보넥도 콘서트 동행 구함", tags: "#보넥도 #보이넥스트도어", date: "2026.07.17", place: "KSPO DOME", name: "똑똑똑", welcome: "보넥도 콘서트 같이 갈 원도어 구해요! 소리 지르며 응원해요!", chatMsg: "반갑습니다 원도어님! 최애가 누구신가요?" },
+            { id: "m2", type: "findmeeting", color: "var(--point-sky)", icon: "confirmation_number", route: "공연추천 > 팬미팅", title: "성한빈 팬미팅 같이 즐기실 분!!", tags: "#성한빈 #한빈 #솔로팬미팅", date: "2026.06.13", place: "세종대학교 대양홀", name: "비니", welcome: "성한빈 팬미팅 일찍 같이 가실 분 구해요!", chatMsg: "안녕하세요! 저 12시 반 도착 예정인데 같이 줄 서요!" },
+            { id: "m3", type: "movie", color: "var(--point-accent)", icon: "movie_filter", route: "문화예술 > 무대인사", title: "영화 [와일드씽] 무대인사 메가박스 코엑스 동행", tags: "#최애영접 #슬로건증정 #A열", date: "2026.06.06", place: "코엑스 매표소 앞", name: "씽씽이", welcome: "영화 와일드씽 코엑스 무대인사 동행 구해요! 앞열 주접 같이 떨어봐요!", chatMsg: "안녕하세요! 배우 실물 영접 너무 기대되네요 톡 주셔서 감사해요!" },
+            { id: "m4", type: "concert", color: "var(--point-blue)", icon: "confirmation_number", route: "공연추천 > 콘서트", title: "위버스 콘서트 막콘 같이 뛰실 분", tags: "#위버스콘 #하이브 #투바투", date: "2026.06.07", place: "KSPO DOME", name: "모아지경", welcome: "위버스콘 체력 최고이신 하이브덕 분들 찾습니다! 밤새 수다 떨 준비 완료!", chatMsg: "안녕하세요! 누구 팬이신가요?!" },
+            { id: "m5", type: "findmeeting", color: "var(--point-sky)", icon: "confirmation_number", route: "공연추천 > 팬미팅", title: "엔시티 JMJN 팬미팅 동행해요!", tags: "#시즈니 #JMJN #재민제노", date: "2026.06.13", place: "잠실 실내 체육관", name: "제노예요", welcome: "같이 재민제노 보러가요!", chatMsg: "시즈니 반가워요! 재민 제노 이야기 같이 나눠요!" },
+            { id: "m6", type: "movie", color: "var(--point-accent)", icon: "movie_filter", route: "문화예술 > 무대인사", title: "주말 무대인사 영화 [군체] CGV 영등포 3시무인 메이트", tags: "#군체 #구교환 #직찍러", date: "2026.06.06", place: "타임스퀘어 광장", name: "스피드셔터", welcome: "영등포 CGV 무대인사 연사 셔터 같이 누르고 화질 공유할 분 구합니다.", chatMsg: "안녕하세요 카메라 기종 어떤거 쓰시나요?!" },
+            { id: "m7", type: "concert", color: "var(--point-blue)", icon: "confirmation_number", route: "공연추천 > 콘서트", title: "앤더블 콘서트 지정석 동행 구해요 🦋", tags: "#앤더블 #리키 #장하오", date: "2026.06.20", place: "잠실실내체육관 앞", name: "뭐하오", welcome: "앤더블 콘서트 같이 갈 분 구해요! 같이 즐겨요!", chatMsg: "안녕하세요! 저도 지정석인데 같이 입장해요!" },
+            { id: "m8", type: "findmeeting", color: "var(--point-sky)", icon: "confirmation_number", route: "공연추천 > 팬미팅", title: "에이티즈 팬미팅 동행구합니다", tags: "#에이티즈 #성인환영 #에이티니", date: "2026.07.17", place: "고려대 화정체육관", name: "엄마라고불럿짜나", welcome: "에이티즈 팬미팅 현장에서 만나 같이 다닐 분!", chatMsg: "엄마라고불럿짜나님 반갑습니다! 같이 놀아요!!" },
+            { id: "m9", type: "movie", color: "var(--point-accent)", icon: "movie_filter", route: "문화예술 > 무대인사", title: "주말 무인 영화 [군체] 인천 CGV 무대인사", tags: "#군체 #전지현 #배우주접", date: "2026.06.07", place: "예술회관역 1출", name: "강심장", welcome: "인천 CGV 무인 같이 보며 손 꼭 잡아주실 메이트 구합니다.", chatMsg: "좀비 좋아하시는군요! 소리 지르지 않고 얌전히 볼게요!" },
+            { id: "m10", type: "concert", color: "var(--point-blue)", icon: "confirmation_number", route: "공연추천 > 콘서트", title: "재현 콘서트 동행", tags: "#시즈니 #재현 #Mono", date: "2026.06.06", place: "잠실실내체육관", name: "물딱복", welcome: "재현 콘서트 같이 갈 재프 구해요", chatMsg: "물복파 대환영입니다! 몇시에 가실 예정이신가요?" },
+            { id: "m11", type: "findmeeting", color: "var(--point-sky)", icon: "confirmation_number", route: "공연추천 > 팬미팅", title: "김연경 팬미팅 동행", tags: "#김연경 #배구 #원더독스", date: "2026.06.27", place: "고려대학교 화정체육관", name: "스파이크", welcome: "김연경 팬미팅에서 같이 배구 얘기 하실 분 구함다!", chatMsg: "헉 저요저요!!! 같이 가요!" },
+            { id: "m12", type: "movie", color: "var(--point-accent)", icon: "movie_filter", route: "문화예술 > 무대인사", title: "영화 [와일드씽] 롯데시네마 월드타워 무인 동행 구인", tags: "#월타 #롯데시네마 #앞열사수", date: "2026.06.06", place: "잠실 월타 10층", name: "시네마천국", welcome: "월드타워 무대인사 메이트 구해요! 끝난 뒤 뒷풀이도 같이 가요!", chatMsg: "반가워요! 주말 무인 저도 참여합니다!" },
+            { id: "m13", type: "concert", color: "var(--point-blue)", icon: "confirmation_number", route: "공연추천 > 콘서트", title: "랩비트 2026 롱샷 같이 봐요!", tags: "#롱샷 #박재범 #샷티", date: "2026.06.21", place: "문화비축지기", name: "숏샷", welcome: "롱샷 같이 볼 힙합 친구 구합니다! 랩 배틀해요!", chatMsg: "숏샷님 반갑습니다! 랩배틀 준비 되셨나요?" },
+            { id: "m14", type: "findmeeting", color: "var(--point-sky)", icon: "confirmation_number", route: "공연추천 > 팬미팅", title: "BXB 마지막 팬미팅 동행구합니다!", tags: "#BXB #마지막 #나눔품앗이", date: "2026.06.06", place: "H-스테이지", name: "보스", welcome: "미지막 팬미팅 같이 즐겨주실 분 구해요!", chatMsg: "보스님!! 같이 즐겨요!" },
+            { id: "m15", type: "movie", color: "var(--point-accent)", icon: "movie_filter", route: "문화예술 > 무대인사", title: "영화 [군체] 무대인사 같이봐요!", tags: "#군체 #무대인사 #영화토크", date: "2026.06.07", place: "메가박스 송도", name: "평론가마인드", welcome: "무대인사 같이 보고 수다 떠실 분!", chatMsg: "심도 깊은 영화 이야기 나눌 수 있겠네요! 반갑습니다." },
+            { id: "m16", type: "concert", color: "var(--point-blue)", icon: "confirmation_number", route: "공연추천 > 콘서트", title: "워터밤 25일 공연 같이 가실분!!", tags: "#워터밤 #비비 #카리나", date: "2026.07.25", place: "킨텍스역 1출", name: "여름", welcome: "워터밤 같이 달릴분 구합니다!", chatMsg: "워터밤 갈 준비 장전 완료했습니다!! 같이 가요!" }
+        ];
+
+        let currentCategory = '';
+        let step = 0;
+        let userData = { artist: '', choices: [] };
+        let activeDetailType = 'concert';
+
+        // 수정사항: 상세페이지 진입 소스(Route History) 추적기 변수 선언
+        let detailSourceRoute = 'home';
+
+        let globalMatchedData = { name: '', tag: '', imgUrl: '', symbol: '🎫', welcomeMsg: '반갑습니다!' };
+
+        function openLoginModal() {
+            document.getElementById('loginModal').style.display = 'flex';
+            document.getElementById('loginId').focus();
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('loginId').value = '';
+            document.getElementById('loginPw').value = '';
+        }
+
+        function submitLogin() {
+            const id = document.getElementById('loginId').value.trim();
+            const pw = document.getElementById('loginPw').value.trim();
+            
+            if(!id || !pw) {
+                alert('아이디와 비밀번호를 모두 입력해주세요.');
+                return;
+            }
+            
+            alert(`${id}님 환영합니다!`);
+            closeLoginModal();
+            
+            document.getElementById('headerRightMenu').innerHTML = `
+                <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); padding: 6px 4px;">${id} 님</span>
+                <span class="divider">|</span>
+                <a href="#" class="signup-btn" style="font-weight: 600; padding: 6px 8px;" onclick="submitLogout()">로그아웃</a>
+                <button id="theme-toggle" onclick="toggleTheme()"><div class="toggle-circle" id="toggle-icon">☀️</div></button>
+            `;
+            
+            if(document.body.getAttribute('data-theme') === 'dark') {
+                document.getElementById('toggle-icon').innerText = '🌙';
+            }
+        }
+
+        function submitLogout() {
+            alert('로그아웃 되었습니다.');
+            
+            document.getElementById('headerRightMenu').innerHTML = `
+                <a href="#" class="login-box" onclick="openLoginModal()"><span class="material-symbols-outlined user-icon">account_circle</span><span>로그인</span></a>
+                <span class="divider">|</span>
+                <a href="#" class="signup-btn">회원가입</a>
+                <button id="theme-toggle" onclick="toggleTheme()"><div class="toggle-circle" id="toggle-icon">☀️</div></button>
+            `;
+            
+            if(document.body.getAttribute('data-theme') === 'dark') {
+                document.getElementById('toggle-icon').innerText = '☀️';
+            }
+        }
+
+        // 수정사항: 어디서 인입되었는지 알기 위해 source 파라미터 로직 추가
+        function openDetailPage(type, source = 'home') {
+            activeDetailType = type;
+            detailSourceRoute = source; 
+            let data;
+
+            if (type === 'concert' || type === 'movie' || type === 'day6') {
+                data = detailPageData[type];
+            } else {
+                const matrixItem = matrixItemsData.find(item => item.id === type);
+                if (matrixItem) {
+                    let dynamicBadge = "인증된 메이트";
+                    if(matrixItem.type==='concert') dynamicBadge = "인증된 콘서트 메이트";
+                    if(matrixItem.type==='findmeeting') dynamicBadge = "인증된 팬미팅 메이트";
+                    if(matrixItem.type==='movie') dynamicBadge = "인증된 영화 메이트";
+
+                    data = {
+                        img: "🎫", name: matrixItem.name, badge: dynamicBadge,
+                        route: `<span class="material-symbols-outlined" style="color:${matrixItem.color};">${matrixItem.icon}</span><span class="route-path" style="color:${matrixItem.color};">${matrixItem.route}</span>`,
+                        title: matrixItem.title, tags: matrixItem.tags,
+                        date: matrixItem.date, place: matrixItem.place,
+                        welcome: matrixItem.welcome + "\n\n1:1 실시간 매칭 채팅방을 통해 소통해 주시길 바랍니다. 감사합니다!", 
+                        chatMsg: matrixItem.chatMsg
+                    };
+                } else {
+                    const searchedItem = day6SearchItems.find(item => item.id === type);
+                    if (searchedItem) {
+                        data = {
+                            img: searchedItem.img, name: searchedItem.name, badge: "인증된 마이데이 메이트",
+                            route: `<span class="material-symbols-outlined" style="color:var(--point-sky);">confirmation_number</span><span class="route-path" style="color:var(--point-sky);">공연추천</span><span class="material-symbols-outlined" style="font-size:1rem; opacity:0.5; color:var(--point-sky);">arrow_forward_ios</span><span class="route-path" style="color:var(--point-sky);">콘서트</span>`,
+                            title: searchedItem.title, tags: searchedItem.tags,
+                            date: searchedItem.date, place: searchedItem.place,
+                            welcome: searchedItem.welcome, chatMsg: searchedItem.chatMsg
+                        };
+                    }
+                }
+            }
+
+            if (!data) return;
+            
+            document.getElementById('detailProfileImg').innerText = data.img;
+            document.getElementById('detailProfileName').innerText = data.name;
+            document.getElementById('detailProfileBadge').innerText = data.badge;
+            document.getElementById('detailRouteArea').innerHTML = data.route;
+            document.getElementById('detailTitle').innerText = data.title;
+            document.getElementById('detailTags').innerText = data.tags;
+            document.getElementById('detailDateTime').innerText = data.date;
+            document.getElementById('detailMeetingPoint').innerText = data.place;
+            document.getElementById('detailContentBody').innerText = data.welcome;
+            
+            document.getElementById('detailChatBtn').onclick = function() {
+                openChatRoom(data.name, data.img, data.chatMsg);
+            };
+            
+            if (type === 'movie' || (data.badge && data.badge.includes('영화'))) {
+                document.getElementById('detailChatBtn').style.background = 'var(--point-accent)';
+                document.getElementById('detailChatBtn').style.color = 'var(--text-main)';
+            } else if (type === 'day6' || type.toString().startsWith('day6-') || (data.badge && data.badge.includes('팬미팅'))) {
+                document.getElementById('detailChatBtn').style.background = 'var(--point-sky)';
+                document.getElementById('detailChatBtn').style.color = 'var(--text-main)';
+            } else {
+                document.getElementById('detailChatBtn').style.background = 'var(--point-blue)';
+                document.getElementById('detailChatBtn').style.color = 'white';
+            }
+
+            showSection('detail');
+            window.scrollTo(0, 0);
+        }
+
+        // 수정사항: 모든 검색창 환경에서 언제든 '데이식스' 검색 대응이 가능하도록 탭 강제 전환 로직 확장 고도화
+        function handleSearch() {
+            const query = document.getElementById('mainSearchInput').value.trim();
+            if (query === '데이식스') {
+                // 어떤 탭에 있든 검색 결과를 뿌리기 위해 강제로 홈 섹션 활성화 트리거
+                const home = document.getElementById('home-section');
+                const mypage = document.getElementById('my-page-section');
+                const detail = document.getElementById('detail-section');
+                const chat = document.getElementById('chat-section');
+                const findSec = document.getElementById('match-find-section');
+                const commSec = document.getElementById('community-section');
+                const premSec = document.getElementById('premium-section');
+                const feedSec = document.getElementById('user-feed-section');
+
+                home.style.display = 'block';
+                if(mypage) mypage.style.display = 'none';
+                if(detail) detail.style.display = 'none';
+                if(chat) chat.style.display = 'none';
+                if(findSec) findSec.style.display = 'none';
+                if(commSec) commSec.style.display = 'none';
+                if(premSec) premSec.style.display = 'none';
+                if(feedSec) feedSec.style.display = 'none';
+
+                const navHome = document.getElementById('nav-home');
+                const navFind = document.getElementById('nav-find');
+                const navComm = document.getElementById('nav-community');
+                const navMypage = document.getElementById('nav-mypage');
+                const navPrem = document.getElementById('nav-premium');
+
+                if(navHome) navHome.classList.add('active');
+                if(navFind) navFind.classList.remove('active');
+                if(navComm) navComm.classList.remove('active');
+                if(navMypage) navMypage.classList.remove('active');
+                if(navPrem) navPrem.classList.remove('active');
+
+                document.getElementById('homeSectionTitle').innerHTML = `'데이식스' 매칭 피드 <span class="material-symbols-outlined hero-icon" style="color:var(--point-sky);">search_check</span>`;
+                document.getElementById('mainCardsContainer').style.display = 'none';
+                
+                const gridContainer = document.getElementById('searchDynamicGrid');
+                gridContainer.innerHTML = '';
+                
+                day6SearchItems.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'boarding-pass';
+                    card.style.minHeight = '190px';
+                    card.innerHTML = `
+                        <div class="pass-main" style="padding: 1.5rem;">
+                            <div class="recommend-route" style="color:var(--point-sky); margin-bottom: 10px;">
+                                <span class="material-symbols-outlined" style="font-size:1rem;">confirmation_number</span>
+                                <span class="route-path" style="font-size:0.8rem;">[THE DECADE]</span>
+                            </div>
+                            <div class="ticket-title" style="font-size: 1.05rem; font-weight:800; margin-bottom: 8px; word-break:keep-all;">${item.title}</div>
+                            <div class="ticket-tags" style="font-size:0.75rem; margin-bottom: 8px;">${item.tags}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-sub); display:flex; flex-direction:column; gap:2px;">
+                                <div><b>일시:</b> ${item.date}</div>
+                                <div><b>장소:</b> ${item.place}</div>
+                            </div>
+                        </div>
+                        <div class="pass-side" style="padding: 1.2rem; flex: 0.9; justify-content: center; gap: 5px;">
+                            <div class="stub-id" style="font-size:0.55rem; color:var(--point-sky); margin-bottom:4px;">MATE: @${item.name}</div>
+                            <button class="match-btn-ui" style="background:var(--point-sky); color:var(--text-main); font-size:0.75rem; padding:8px; margin-top:5px;" onclick="openDetailPage('${item.id}', 'home')">탑승 신청</button>
+                        </div>
+                    `;
+                    gridContainer.appendChild(card);
+                });
+                
+                document.getElementById('searchGridSection').style.display = 'flex';
+            } else {
+                resetSearchState();
+            }
+        }
+
+        function resetSearchState() {
+            document.getElementById('mainSearchInput').value = '';
+            document.getElementById('homeSectionTitle').innerHTML = `지금 바로 탑승 가능한 메이트 목록 <span class="material-symbols-outlined hero-icon">flight_takeoff</span>`;
+            document.getElementById('mainCardsContainer').style.display = 'flex';
+            document.getElementById('searchGridSection').style.display = 'none';
+        }
+
+        // 수정사항: 매칭찾기 탭을 통해 상세 진입한 경우, 목록으로 이동 시 정확히 매칭찾기 섹션으로 롤백 복귀하도록 조건식 고도화
+        function handleBackToList() {
+            const currentSearch = document.getElementById('mainSearchInput').value.trim();
+            if (currentSearch === '데이식스') {
+                const home = document.getElementById('home-section');
+                const mypage = document.getElementById('my-page-section');
+                const detail = document.getElementById('detail-section');
+                const chat = document.getElementById('chat-section');
+                const findSec = document.getElementById('match-find-section');
+                const commSec = document.getElementById('community-section');
+                const premSec = document.getElementById('premium-section');
+
+                home.style.display = 'block';
+                mypage.style.display = 'none'; detail.style.display = 'none'; chat.style.display = 'none';
+                if(findSec) findSec.style.display = 'none';
+                if(commSec) commSec.style.display = 'none';
+                if(premSec) premSec.style.display = 'none';
+
+                document.getElementById('nav-home').classList.add('active');
+                document.getElementById('nav-find').classList.remove('active');
+                document.getElementById('nav-community').classList.remove('active');
+                document.getElementById('nav-mypage').classList.remove('active');
+                document.getElementById('nav-premium').classList.remove('active');
+            } else {
+                if (detailSourceRoute === 'find') {
+                    showSection('find'); 
+                } else {
+                    showSection('home');
+                }
+            }
+        }
+
+        function openChatRoom(targetUser, imgSymbol, welcomeMsg) {
+            document.getElementById('chatTargetName').innerText = targetUser;
+            document.getElementById('chatHeaderImg').innerText = imgSymbol;
+            
+            document.getElementById('chatFeed').innerHTML = `
+                <div class="chat-bubble-row other">
+                    <div class="profile-img" style="width: 32px; height: 32px; font-size: 0.8rem; flex-shrink: 0;">${imgSymbol}</div>
+                    <div class="chat-bubble">${welcomeMsg}</div>
+                </div>
+            `;
+            
+            showSection('chat');
+            document.getElementById('chatMessageInput').focus();
+            const feed = document.getElementById('chatFeed');
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function sendChatMessage() {
+            const inputInput = document.getElementById('chatMessageInput');
+            const messageText = inputInput.value.trim();
+            
+            if(!messageText) return;
+            
+            const feed = document.getElementById('chatFeed');
+            
+            const row = document.createElement('div');
+            row.className = 'chat-bubble-row me';
+            row.innerHTML = `<div class="chat-bubble">${messageText}</div>`;
+            
+            feed.appendChild(row);
+            inputInput.value = '';
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function openSurvey(category) {
+            currentCategory = category;
+            step = 0;
+            userData.choices = [];
+            document.getElementById('surveyModal').style.display = 'flex';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const questions = surveyData[currentCategory];
+            if (step >= questions.length) {
+                completeSurvey();
+                return;
+            }
+
+            const qObj = questions[step];
+            const progress = ((step + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+
+            let html = `<div class="survey-q">${qObj.q}</div>`;
+            
+            if (qObj.type === "input") {
+                html += `
+                    <input type="text" id="artistInput" class="survey-input" placeholder="${qObj.placeholder}" onkeyup="if(window.event.keyCode==13){saveData('artist')}">
+                    <input type="hidden" id="dummySecure">
+                    <button class="option-btn" style="background:var(--point-blue); color:white; width:100%;" onclick="saveData('artist')">입력 완료</button>
+                `;
+            } else {
+                html += `
+                    <div class="survey-options">
+                        <button class="option-btn" onclick="saveChoice(0)">${qObj.a}</button>
+                        <button class="option-btn" onclick="saveChoice(1)">${qObj.b}</button>
+                    </div>
+                `;
+            }
+            document.getElementById('surveyContainer').innerHTML = html;
+            if(qObj.type === "input") document.getElementById('artistInput').focus();
+        }
+
+        function saveChoice(idx) {
+            userData.choices.push(idx);
+            nextStep();
+        }
+
+        function saveData(key) {
+            if (key === 'artist') {
+                const val = document.getElementById('artistInput').value.trim();
+                userData.artist = val || (currentCategory === 'concert' ? '가수' : '영화');
+            }
+            nextStep();
+        }
+
+        function nextStep() {
+            step++;
+            showQuestion();
+        }
+
+        function completeSurvey() {
+            document.getElementById('surveyModal').style.display = 'none';
+            
+            let finalMsg = "";
+            const isTypeA = userData.choices[1] === 0; 
+
+            if (currentCategory === 'concert') {
+                finalMsg = isTypeA 
+                    ? `"${userData.artist}의 뜨거운 에너지를 정면에서! 열정적인 떼창과 응원봉 물결 속에 당신의 자리가 있습니다."`
+                    : `"${userData.artist}의 선율을 가장 아름다운 시야에서. 응원봉 물결을 한눈에 담는 감동적인 자리가 당신을 기다립니다."`;
+            } else {
+                finalMsg = isTypeA
+                    ? `"${userData.artist} 관람 명당! 무대인사 눈맞춤 0거리 사수와 함께 누구보다 빠르게 슬로건을 전달할 준비가 된 열혈 메이트입니다."`
+                    : `"${userData.artist}의 깊은 감동과 배우들의 설렘을 동시에. 편안한 시야에서 모든 순간을 눈과 사진으로 기록할 준비가 끝났습니다."`;
+            }
+
+            const box = document.getElementById(`avatar-box-${currentCategory}`);
+            const tag = document.getElementById(`tag-${currentCategory}`);
+            
+            let imgUrl = currentCategory === 'concert' 
+                ? "https://i.imgur.com/oLMYFVZ.jpeg" 
+                : "https://i.imgur.com/7rKWFbj.jpeg";
+
+            let rawSymbol = "🎫";
+
+            if (currentCategory === 'concert') {
+                rawSymbol = "💎";
+                if (userData.artist === '세븐틴') {
+                    imgUrl = "https://i.imgur.com/cS01CJr.jpeg";
+                } else if (userData.artist === '아이유') {
+                    imgUrl = "https://i.imgur.com/riYw7FP.jpeg";
+                    rawSymbol = "🔮";
+                } else if (userData.artist === '엔시티') {
+                    imgUrl = "https://i.imgur.com/haMG6Px.jpeg";
+                }
+            } else if (currentCategory === 'movie') {
+                rawSymbol = "🎬";
+                if (userData.artist === '왕사남' || userData.artist === '왕과 사는 남자' || userData.artist === '왕과사는남자') {
+                    imgUrl = "https://i.imgur.com/KuZhbI0.png";
+                } else if (userData.artist === '살목지') {
+                    imgUrl = "https://i.imgur.com/FmfICBx.png";
+                }
+            }
+
+            box.style.backgroundImage = `url('${imgUrl}')`;
+            box.innerHTML = "";
+            tag.innerText = currentCategory === 'concert' ? `${userData.artist} 메이트` : `영화 [${userData.artist}] 메이트`;
+
+            let randomMateName = "체조요정마데";
+            let randomMateTag = "신뢰도인증 99°C";
+            let randomMateImgUrl = "https://i.imgur.com/7rKWFbj.jpeg"; 
+
+            if (currentCategory === 'concert') {
+                if (userData.artist === '세븐틴') {
+                    const pool_svt = ["호시탐탐캐럿", "승관스부티크", "쿱스마일", "우지비트", "정한천사"];
+                    randomMateName = pool_svt[Math.floor(Math.random() * pool_svt.length)];
+                    randomMateTag = "세븐틴 신뢰도 99°C";
+                    randomMateImgUrl = "https://i.imgur.com/cS01CJr.jpeg"; 
+                } else if (userData.artist === '아이유') {
+                    const pool_iu = ["유애나마스터", "블루밍지은", "러브포엠IU", "라일락향기", "골든아워"];
+                    randomMateName = pool_iu[Math.floor(Math.random() * pool_iu.length)];
+                    randomMateTag = "아이유 신뢰도 99°C";
+                    randomMateImgUrl = "https://i.imgur.com/riYw7FP.jpeg"; 
+                } else {
+                    const pool_tail = ["소울메이트", "덕질베프", "안심메이트", "찐팬인증"];
+                    randomMateName = userData.artist + pool_tail[Math.floor(Math.random() * pool_tail.length)];
+                    randomMateTag = userData.artist + " 덕질온도 99°C";
+                    randomMateImgUrl = "https://i.imgur.com/oLMYFVZ.jpeg";
+                }
+            } else if (currentCategory === 'movie') {
+                if (userData.artist === '군체') {
+                    randomMateName = "군체N차관람러";
+                    randomMateTag = "군체 안심온도 99°C";
+                    randomMateImgUrl = "https://i.imgur.com/7rKWFbj.jpeg"; 
+                } else if (userData.artist === '왕사남' || userData.artist === '왕과 사는 남자' || userData.artist === '왕과사는남자') {
+                    const pool_wsn = ["왕사남스냅장인", "궁궐속으로", "사극덕후영화파", "조선시대기록러"];
+                    randomMateName = pool_wsn[Math.floor(Math.random() * pool_wsn.length)];
+                    randomMateTag = "왕사남 신뢰도 98°C";
+                    randomMateImgUrl = "https://i.imgur.com/KuZhbI0.png"; 
+                } else {
+                    randomMateName = userData.artist + "라이더";
+                    randomMateTag = "무인 신뢰인증 96°C";
+                    randomMateImgUrl = "https://i.imgur.com/IfhwRMn.jpeg";
+                }
+            }
+
+            globalMatchedData.name = randomMateName;
+            globalMatchedData.tag = randomMateTag;
+            globalMatchedData.imgUrl = randomMateImgUrl;
+            globalMatchedData.symbol = rawSymbol;
+            globalMatchedData.welcomeMsg = `안녕하세요! 매칭 매트릭스 연동 정상 확인되었습니다. ${userData.artist} 취향 맞춤 대화 나눠요!`;
+
+            document.getElementById('resultTargetName').innerText = randomMateName;
+            document.getElementById('resultTargetTag').innerText = randomMateTag;
+            document.getElementById('resultTargetImg').style.backgroundImage = `url('${randomMateImgUrl}')`;
+
+            showResult(imgUrl, currentCategory === 'concert' ? `${userData.artist} 팬` : `영화 [${userData.artist}]`, tag.innerText, finalMsg);
+        }
+
+        function navigateToUserFeed() {
+            const overlay = document.getElementById('resultOverlay');
+            overlay.style.display = 'none';
+
+            document.getElementById('feedUserAvatar').style.backgroundImage = `url('${globalMatchedData.imgUrl}')`;
+            document.getElementById('feedUserNick').innerText = "@" + globalMatchedData.name;
+            document.getElementById('feedUserTag').innerText = "🏅 " + globalMatchedData.tag + " 최우수 활동 회원";
+            
+            document.getElementById('feedOneLineIntro').innerHTML = `
+                <b>소개글:</b> 안녕하세요! 노쇼 절대 없는 클린 덕질러 <b>${globalMatchedData.name}</b>입니다. 
+                현재 ${globalMatchedData.tag} 마크를 획득했으며, 매너 오프라인 동행을 최우선으로 지향합니다 🤝✨
+            `;
+
+            document.getElementById('feedToChatActionBtn').onclick = function() {
+                openChatRoom(globalMatchedData.name, globalMatchedData.symbol, globalMatchedData.welcomeMsg);
+            };
+
+            const blogArea = document.getElementById('blogPostsContainerArea');
+            blogArea.innerHTML = '';
+
+            const postsData = [
+                {
+                    cat: "덕생일지",
+                    date: "2026.06.01",
+                    title: `이번 ${userData.artist} 현장 오프라인 스퀘어 다녀온 솔직 후기 공유글`,
+                    body: `드디어 다녀왔습니다! 아침부터 날씨가 조금 흐려서 걱정했는데 다행히 공식 부스 열릴 때쯤엔 맑아지더라고요. 줄 서는 시스템이 이전보다 동선이 개선되어서 그런지 확실히 쾌적하게 굿즈 수령까지 끝냈습니다. 주변 팬분들이랑 특전도 교환하고 너무 보람찬 하루였어요. 다음 스케줄도 벌써 기대가 됩니다...`
+                },
+                {
+                    cat: "정보나눔",
+                    date: "2026.05.28",
+                    title: `비공식 수제 슬로건 및 배부 특전 최종 나눔 수량 가이드 공지`,
+                    body: `현장에서 나눔할 물품들 최종 검수 끝났습니다! 총 200세트 준비 완료되었으며, 인근 만남의 광장 부스 뒤편 시계탑 근처에서 진행할 예정이에요. 혼자 배부하기엔 수량이 조금 많아서 혹시 당일 현장에서 한 시간 정도 같이 줄 세우기나 수령 체크 도와주실 동행 메이트분 계시면 언제든 1:1 채팅 부탁드립니다!`
+                },
+                {
+                    cat: "잡담스퀘어",
+                    date: "2026.05.15",
+                    title: `덕생 타임라인 아카이빙용 바인더 추천 및 보관 꿀팁`,
+                    body: `그동안 모아둔 티켓 북이랑 공식 특전 엽서들이 가득 차서 새로 아카이빙 바인더를 주문했어요. PVC 재질 없는 안전한 속지로 골랐더니 확실히 화질도 투명하게 잘 보이고 변색 걱정도 덜해서 대만족입니다! 보관 팁 궁금하신 분들은 댓글 남겨주시면 정보 공유해 드릴게요.`
+                }
+            ];
+
+            postsData.forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'blog-post-item';
+                item.innerHTML = `
+                    <div class="blog-post-meta">
+                        <span class="blog-post-category"># ${p.cat}</span>
+                        <span class="blog-post-date">${p.date}</span>
+                    </div>
+                    <h3 class="blog-post-title">${p.title}</h3>
+                    <div class="blog-post-summary">${p.body}</div>
+                `;
+                blogArea.appendChild(item);
+            });
+
+            showSection('userfeed');
+        }
+
+        function showResult(img, name, tag, msg) {
+            const overlay = document.getElementById('resultOverlay');
+            const card = document.getElementById('resultCard');
+            
+            document.getElementById('resultImg').style.backgroundImage = `url('${img}')`;
+            document.getElementById('resultName').innerText = name;
+            document.getElementById('resultTag').innerText = tag;
+            document.getElementById('resultMsg').innerText = msg;
+
+            overlay.style.display = 'flex';
+            setTimeout(() => { card.classList.add('active'); }, 50);
+        }
+
+        function closeResult() {
+            const overlay = document.getElementById('resultOverlay');
+            const card = document.getElementById('resultCard');
+            card.classList.remove('active');
+            setTimeout(() => { overlay.style.display = 'none'; }, 300);
+            
+            openMyPagePanel('avatar'); 
+        }
+
+        function initMatrixFindPage() {
+            const container = document.getElementById('matrixContainerArea');
+            container.innerHTML = '';
+            
+            matrixItemsData.forEach(item => {
+                const miniCard = document.createElement('div');
+                miniCard.className = 'mini-pass-card';
+                miniCard.innerHTML = `
+                    <div class="mini-pass-top">
+                        <div style="display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:700; color:${item.color}; margin-bottom:10px;">
+                            <span class="material-symbols-outlined" style="font-size:0.95rem; color:inherit;">${item.icon}</span>
+                            <span>${item.route.split(' > ')[1]}</span>
+                        </div>
+                        <div style="font-size:0.95rem; font-weight:800; line-height:1.4; margin-bottom:6px; color:var(--text-main); word-break:keep-all;">${item.title}</div>
+                        <div style="font-size:0.75rem; color:var(--text-sub); font-weight:600; line-height:1.3;">일시: ${item.date}<br>장소: ${item.place.split(' ')[0]}</div>
+                    </div>
+                    <div class="mini-pass-bottom">
+                        <span style="font-size:0.7rem; font-weight:800; color:var(--text-sub);">@${item.name}</span>
+                        <button onclick="openDetailPage('${item.id}', 'find')" style="background:${item.color}; color:${item.color==='var(--point-sky)'?'var(--text-main)':'white'}; border:none; padding:5px 12px; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">탑승 신청</button>
+                    </div>
+                `;
+                container.appendChild(miniCard);
+            });
+        }
+
+        function openMyPagePanel(panelId) {
+            document.getElementById('mypageMenuGrid').style.display = 'none';
+            
+            const panels = ['panel-avatar', 'panel-chats', 'panel-tickets', 'panel-bookmarks'];
+            panels.forEach(id => document.getElementById(id).style.display = 'none');
+            
+            const targetPanel = document.getElementById(`panel-${panelId}`);
+            if(targetPanel) targetPanel.style.display = 'block';
+        }
+
+        function backToMyPageMain() {
+            const panels = ['panel-avatar', 'panel-chats', 'panel-tickets', 'panel-bookmarks'];
+            panels.forEach(id => document.getElementById(id).style.display = 'none');
+            
+            document.getElementById('mypageMenuGrid').style.display = 'grid';
+        }
+
+        function showSection(section) {
+            if (section !== 'detail' && section !== 'chat' && section !== 'userfeed') {
+                resetSearchState();
+            }
+
+            const home = document.getElementById('home-section');
+            const mypage = document.getElementById('my-page-section');
+            const detail = document.getElementById('detail-section');
+            const chat = document.getElementById('chat-section');
+            
+            const findSec = document.getElementById('match-find-section');
+            const commSec = document.getElementById('community-section');
+            const premSec = document.getElementById('premium-section');
+            
+            const feedSec = document.getElementById('user-feed-section');
+
+            const navHome = document.getElementById('nav-home');
+            const navMypage = document.getElementById('nav-mypage');
+            const navFind = document.getElementById('nav-find');
+            const navComm = document.getElementById('nav-community');
+            const navPrem = document.getElementById('nav-premium');
+            
+            home.style.display = 'none'; mypage.style.display = 'none'; detail.style.display = 'none'; chat.style.display = 'none';
+            if(findSec) findSec.style.display = 'none';
+            if(commSec) commSec.style.display = 'none';
+            if(premSec) premSec.style.display = 'none';
+            if(feedSec) feedSec.style.display = 'none';
+            
+            if(navHome) navHome.classList.remove('active');
+            if(navMypage) navMypage.classList.remove('active');
+            if(navFind) navFind.classList.remove('active');
+            if(navComm) navComm.classList.remove('active');
+            if(navPrem) navPrem.classList.remove('active');
+            
+            if (section === 'home') {
+                home.style.display = 'block'; if(navHome) navHome.classList.add('active');
+            } else if (section === 'find') {
+                if(findSec) { findSec.style.display = 'block'; initMatrixFindPage(); }
+                if(navFind) navFind.classList.add('active');
+            } else if (section === 'community') {
+                if(commSec) commSec.style.display = 'block';
+                if(navComm) navComm.classList.add('active');
+            } else if (section === 'premium') {
+                if(premSec) premSec.style.display = 'block';
+                if(navPrem) navPrem.classList.add('active');
+            } else if (section === 'mypage') {
+                mypage.style.display = 'block'; if(navMypage) navMypage.classList.add('active');
+                backToMyPageMain(); 
+            } else if (section === 'detail') {
+                detail.style.display = 'block';
+            } else if (section === 'chat') {
+                detail.style.display = 'block'; chat.style.display = 'block';
+            } else if (section === 'userfeed') {
+                if(feedSec) feedSec.style.display = 'block';
+                if(navMypage) navMypage.classList.add('active');
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const navLinks = document.querySelectorAll("nav a");
+        });
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('toggle-icon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme'); icon.innerText = '☀️';
+            } else {
+                body.setAttribute('data-theme', 'dark'); icon.innerText = '🌙';
+            }
+        }
+
+        window.onclick = (e) => { 
+            if (e.target == document.getElementById('surveyModal')) {
+                document.getElementById('surveyModal').style.display = "none"; 
+            }
+            if (e.target == document.getElementById('loginModal')) {
+                closeLoginModal();
+            }
+        }
+    </script>
+</body>
+</html>
